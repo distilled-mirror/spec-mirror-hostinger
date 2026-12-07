@@ -8,7 +8,7 @@
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "5.6.0",
+    "version": "6.0.0",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -8623,6 +8623,42 @@
         }
       }
     },
+    "/api/hosting/v1/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "Hosting: Jobs"
+        ],
+        "summary": "Get job status",
+        "description": "Get the status of a queued operation by its `job_id`. An endpoint that queues an\noperation, such as `Update WordPress core` or `Toggle maintenance mode`, returns the\n`job_id` in its 202 response, or in its 409 response when the same operation is already\nqueued or running.\n\n`status` moves from `queued` to `running`, then ends as `succeeded` or `failed`. Poll\nevery few seconds until it is `succeeded` or `failed`. A `failed` job carries the reason\nin `error.message`.\n\nThe status stays available for a limited time after the operation finishes. After that,\nand for an unknown job ID, the endpoint returns 404.",
+        "operationId": "hosting_getJobStatusV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/job_id_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.JobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds": {
       "get": {
         "tags": [
@@ -14751,6 +14787,73 @@
         }
       }
     },
+    "/api/reach/v1/profiles": {
+      "get": {
+        "tags": [
+          "Reach: Profiles"
+        ],
+        "summary": "List Profiles",
+        "description": "This endpoint returns all profiles available to the client, including their basic information.\n\nProfiles are grouped by plan. To add a profile to a plan, use the create profile endpoint with\nthe plan's `resource_id`; to rename one, use the rename profile endpoint.",
+        "operationId": "reach_listProfilesV1",
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reach.V1.Profiles.ProfileCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Reach: Profiles"
+        ],
+        "summary": "Create profile",
+        "description": "Create a new empty profile (workspace) on one of the customer's Reach plans.\n\nTake `resource_id` from a plan in the list profiles endpoint. A plan holds at most\n`limits.profiles_limit` profiles, and the profiles on one plan share its sending limits. Use\nthis when the customer wants a separate workspace, or when every existing profile is already\nused by another site, store or sending domain. Returns the new profile's `uuid`, which the\nother Reach endpoints take as `profileUuid`.\n\nFails with forbidden when the plan is not active or the API token is limited to one profile,\nwith not found when the plan is not the customer's, and with `422` when the plan already has\nthe maximum number of profiles. The new profile has no contacts, sending domain, connected\nsite or store - connect them with the connect endpoints. Profiles cannot be deleted through\nthe API.",
+        "operationId": "reach_createProfileV1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reach.V1.Profiles.CreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reach.V1.Profiles.CreatedProfileResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/reach/v1/profiles/{profileUuid}/domains": {
       "get": {
         "tags": [
@@ -14788,7 +14891,7 @@
           "Reach: Profiles"
         ],
         "summary": "Connect sending domain",
-        "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`;\ncomplete the verification in Reach, then retry. Returns `422` when the profile or another\nprofile already has the domain, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
+        "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`;\ncomplete the verification in Reach, then retry. Returns `409`\n(`CONNECTED_TO_ANOTHER_PROFILE`) when another of the customer's profiles has the domain - to\nmove it, delete it from that profile first. Returns `422` when this profile already has a\ndomain, another customer has it, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
         "operationId": "reach_connectSendingDomainV1",
         "parameters": [
           {
@@ -14974,34 +15077,6 @@
         }
       }
     },
-    "/api/reach/v1/profiles": {
-      "get": {
-        "tags": [
-          "Reach: Profiles"
-        ],
-        "summary": "List Profiles",
-        "description": "This endpoint returns all profiles available to the client, including their basic information.",
-        "operationId": "reach_listProfilesV1",
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Reach.V1.Profiles.ProfileCollection"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/Common.Response.ErrorResponse"
-          }
-        }
-      }
-    },
     "/api/reach/v1/profiles/{profileUuid}/settings": {
       "get": {
         "tags": [
@@ -15079,13 +15154,59 @@
         }
       }
     },
+    "/api/reach/v1/profiles/{profileUuid}": {
+      "patch": {
+        "tags": [
+          "Reach: Profiles"
+        ],
+        "summary": "Rename profile",
+        "description": "Rename a profile (workspace).\n\nTake `profileUuid` from the list profiles endpoint. The name is only a label shown to the\ncustomer: it does not change the profile's sending domain, brand details, connected sites,\nstore or contacts. To change the brand details use the update profile settings endpoint.\nFails with not found when the profile is not the customer's.",
+        "operationId": "reach_renameProfileV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileUuid"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reach.V1.Profiles.UpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/reach/v1/profiles/{profileUuid}/ecommerce/stores/{storeId}": {
       "post": {
         "tags": [
           "Reach: Integrations"
         ],
         "summary": "Connect Ecommerce store",
-        "description": "Connect one of the customer's eCommerce stores to the profile, so Reach receives its\ncustomers and orders.\n\nTake `store_id` from the list eCommerce stores endpoint. Fails with not found\n(`ECOMMERCE_STORE_NOT_FOUND`) when the store is not one of the customer's own stores, also\nwhen the eCommerce service cannot be reached. Fails with a conflict\n(`ECOMMERCE_CONNECTION_ALREADY_EXISTS`) when the store is connected to any profile or this\nprofile already has a store - to move a store to another plan, disconnect it from the\nprofile that holds it first.",
+        "description": "Connect one of the customer's eCommerce stores to the profile, so Reach receives its\ncustomers and orders.\n\nTake `store_id` from the list eCommerce stores endpoint. Fails with not found\n(`ECOMMERCE_STORE_NOT_FOUND`) when the store is not one of the customer's own stores, also\nwhen the eCommerce service cannot be reached. Fails with a conflict\n(`CONNECTED_TO_ANOTHER_PROFILE`) when the store is connected to another of the customer's\nprofiles - to move it, disconnect it from that profile first - and with a conflict\n(`ECOMMERCE_CONNECTION_ALREADY_EXISTS`) when this profile already has a store or another\ncustomer has this store.",
         "operationId": "reach_connectEcommerceStoreV1",
         "parameters": [
           {
@@ -15337,7 +15458,7 @@
           "Reach: Integrations"
         ],
         "summary": "Connect AI Website Builder site",
-        "description": "Connect an AI Website Builder site the customer built manually to the profile, so its\nsubscribers flow into Reach.\n\nFails with not found when the customer owns no AI Website Builder site with that domain.\nFails with `DOMAIN_ALREADY_EXISTS` when the domain is connected to any profile - to move a\nsite to another plan, disconnect it from the old profile first - and with\n`WEBSITE_CONNECTION_ALREADY_EXISTS` when this profile already has an AI Website Builder site.\nThe eCommerce store selling on the site, if it is not connected anywhere, is connected too.\nWordPress sites and sites made with the agentic AI Website Builder cannot be connected here.",
+        "description": "Connect an AI Website Builder site the customer built manually to the profile, so its\nsubscribers flow into Reach.\n\nFails with not found when the customer owns no AI Website Builder site with that domain.\nFails with a conflict (`CONNECTED_TO_ANOTHER_PROFILE`) when the site is connected to another\nof the customer's profiles - to move it, disconnect it from that profile first - with\n`DOMAIN_ALREADY_EXISTS` when this profile already has the site, and with\n`WEBSITE_CONNECTION_ALREADY_EXISTS` when this profile already has another AI Website Builder\nsite.\nThe eCommerce store selling on the site, if it is not connected anywhere, is connected too.\nWordPress sites and sites made with the agentic AI Website Builder cannot be connected here.",
         "operationId": "reach_connectAIWebsiteBuilderSiteV1",
         "parameters": [
           {
@@ -15367,6 +15488,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
@@ -18633,7 +18757,7 @@
           "WordPress: Installations"
         ],
         "summary": "Update WordPress core",
-        "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update\njob has been queued.",
+        "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
         "operationId": "hosting_updateWordPressCoreV1",
         "parameters": [
           {
@@ -18654,18 +18778,21 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Success empty response",
+          "202": {
+            "description": "Accepted response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
                 }
               }
             }
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
@@ -18826,7 +18953,7 @@
           "WordPress: Maintenance"
         ],
         "summary": "Toggle maintenance mode",
-        "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+        "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
         "operationId": "hosting_toggleMaintenanceModeV1",
         "parameters": [
           {
@@ -18847,18 +18974,21 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Success empty response",
+          "202": {
+            "description": "Accepted response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
                 }
               }
             }
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
@@ -24275,6 +24405,28 @@
         },
         "type": "object"
       },
+      "Reach.V1.Profiles.CreateRequest": {
+        "description": "Profile to create on one of the customer's Reach plans",
+        "required": [
+          "resource_id"
+        ],
+        "properties": {
+          "resource_id": {
+            "description": "Resource ID of the plan, as returned by the list profiles endpoint.",
+            "type": "integer",
+            "minimum": 1,
+            "example": 44340307
+          },
+          "name": {
+            "description": "Name shown to the customer. Without it Reach falls back to the brand name or domain.",
+            "type": "string",
+            "maxLength": 255,
+            "example": "Summer shop",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
       "Reach.V1.Profiles.Domains.ConnectRequest": {
         "description": "Sending domain to connect to the profile",
         "required": [
@@ -24439,6 +24591,20 @@
             "maxLength": 64,
             "example": "hello",
             "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "Reach.V1.Profiles.UpdateRequest": {
+        "description": "New name of the profile",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Summer shop"
           }
         },
         "type": "object"
@@ -31870,6 +32036,82 @@
         },
         "type": "object"
       },
+      "Hosting.V1.Jobs.AcceptedJobResource": {
+        "description": "Operation that was queued and runs in the background.",
+        "required": [
+          "job_id"
+        ],
+        "properties": {
+          "job_id": {
+            "description": "Job ID (UUID) used to poll GET /api/hosting/v1/jobs/{job_id} for the status",
+            "type": "string",
+            "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Jobs.JobResource": {
+        "description": "State of a queued operation, such as a WordPress core update or a maintenance mode change.",
+        "required": [
+          "id",
+          "operation_name",
+          "status",
+          "error",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "description": "Job ID (UUID) returned when the operation was started",
+            "type": "string",
+            "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
+          },
+          "operation_name": {
+            "description": "Operation the job performs, such as `wordpress.core.update` or `wordpress.maintenance.enable`. More operations may be added.",
+            "type": "string",
+            "example": "wordpress.core.update"
+          },
+          "status": {
+            "description": "`queued` until the job starts, then `running`. `succeeded` and `failed` are final.",
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "example": "succeeded"
+          },
+          "error": {
+            "description": "Why the operation failed, `null` unless `status` is `failed`",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "description": "Human-readable reason",
+                "type": "string",
+                "example": "WordPress installation not found in given directory"
+              }
+            },
+            "type": "object",
+            "nullable": true
+          },
+          "created_at": {
+            "description": "When the operation was started",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-23T10:15:30Z"
+          },
+          "updated_at": {
+            "description": "When the status last changed",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-23T10:15:42Z"
+          }
+        },
+        "type": "object"
+      },
       "Hosting.V1.NodeJs.BuildAnalysisResource": {
         "required": [
           "analysis",
@@ -36006,6 +36248,30 @@
         },
         "type": "object"
       },
+      "Reach.V1.Profiles.CreatedProfileResource": {
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "name": {
+            "type": "string",
+            "example": "Summer shop",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-21T07:35:04.000000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-21T07:35:04.000000Z"
+          }
+        },
+        "type": "object"
+      },
       "Reach.V1.Profiles.Domains.DnsRecordStatus": {
         "properties": {
           "actual": {
@@ -36250,6 +36516,11 @@
               "ai_messages_additional": {
                 "type": "integer",
                 "example": 1096
+              },
+              "profiles_limit": {
+                "description": "Maximum number of profiles the plan can hold.",
+                "type": "integer",
+                "example": 50
               }
             },
             "type": "object"
@@ -36278,6 +36549,12 @@
                 "uuid": {
                   "type": "string",
                   "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "name": {
+                  "description": "Name shown to the customer, set when creating or renaming the profile.",
+                  "type": "string",
+                  "example": "Summer shop",
+                  "nullable": true
                 },
                 "domain": {
                   "type": "string",
@@ -38772,6 +39049,39 @@
           }
         },
         "x-scalar-ignore": true
+      },
+      "Hosting.V1.Response.JobConflictResponse": {
+        "description": "Conflict response: the same operation is already queued or running. Poll GET /api/hosting/v1/jobs/{job_id} with the returned `job_id` until it is `succeeded` or `failed`, then retry the request. When `job_id` is null, wait and retry the request.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "required": [
+                "message",
+                "job_id"
+              ],
+              "properties": {
+                "message": {
+                  "description": "Message of the error",
+                  "type": "string",
+                  "example": "Error message"
+                },
+                "job_id": {
+                  "description": "Job ID (UUID) of the job that is already queued or running",
+                  "type": "string",
+                  "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57",
+                  "nullable": true
+                },
+                "correlation_id": {
+                  "description": "Request correlation ID",
+                  "type": "string",
+                  "example": "26a91bd9-f8c8-4a83-9df9-83e23d696fe3"
+                }
+              },
+              "type": "object"
+            }
+          }
+        },
+        "x-scalar-ignore": true
       }
     },
     "parameters": {
@@ -39334,6 +39644,17 @@
           ],
           "example": "github",
           "nullable": true
+        }
+      },
+      "job_id_path": {
+        "name": "job_id",
+        "in": "path",
+        "description": "Job ID returned when the operation was started",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid",
+          "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
         }
       },
       "order_id": {
@@ -40483,6 +40804,12 @@
       "x-parent": "Hosting"
     },
     {
+      "name": "Hosting: Jobs",
+      "description": "Hosting: Jobs",
+      "x-displayName": "Jobs",
+      "x-parent": "Hosting"
+    },
+    {
       "name": "Hosting: NodeJS",
       "description": "Hosting: NodeJS",
       "x-displayName": "NodeJS",
@@ -40966,6 +41293,7 @@
         "Hosting: Files",
         "Hosting: Git",
         "Hosting: Headless",
+        "Hosting: Jobs",
         "Hosting: NodeJS",
         "Hosting: Orders",
         "Hosting: PHP",
