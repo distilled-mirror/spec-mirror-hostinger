@@ -5,8 +5,8 @@
     "file": "openapi.json",
     "source": "https://raw.githubusercontent.com/hostinger/api/main/openapi.json",
     "version": "3.0.0",
-    "infoVersion": "6.0.0",
-    "paths": 358
+    "infoVersion": "6.5.0",
+    "paths": 374
   },
   "docs": [
     {

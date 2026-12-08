@@ -8,7 +8,7 @@
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "6.0.0",
+    "version": "6.5.0",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -1906,6 +1906,70 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Billing.V1.PaymentMethod.PaymentMethodCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/billing/v1/promotions/{promotionCode}/claim": {
+      "post": {
+        "tags": [
+          "Billing: Promotions"
+        ],
+        "summary": "Claim promotion",
+        "description": "Claims a promotion for the current account and creates a trial subscription.\nThis creates a real subscription; confirm with the user before calling.\n\nUse a `code` from the [claimable promotion list endpoint](#tag/billing-promotions).\nAn invalid, expired or fully redeemed code, or one this account has already claimed\nas many times as the promotion allows, is rejected with `422`.\n\nThe response is the new trial subscription; `trial_ends_at` is when the trial ends.\nIt then also appears in the [subscription list endpoint](#tag/billing-subscriptions).\n\nUse this endpoint to start a free trial from a promotion.",
+        "operationId": "billing_claimPromotionV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/promotionCode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Billing.V1.Subscription.TrialSubscriptionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/billing/v1/promotions": {
+      "get": {
+        "tags": [
+          "Billing: Promotions"
+        ],
+        "summary": "Get claimable promotion list",
+        "description": "Returns trial promotions the current account can claim right now.\nUse the `code` with the [claim promotion endpoint](#tag/billing-promotions).\n\nReturns at most 20 promotions, newest first. Each call checks a limited number of promotions,\nso the list can be incomplete, or empty while claimable promotions exist.\n\nUse this endpoint to find free trials available to your account.",
+        "operationId": "billing_getClaimablePromotionListV1",
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Billing.V1.Promotion.PromotionCollection"
                 }
               }
             }
@@ -7940,7 +8004,7 @@
           "Hosting: Domains"
         ],
         "summary": "Delete website subdomain",
-        "description": "Delete an existing subdomain from the selected website.\n\nUse this endpoint to remove subdomains that are no longer needed.",
+        "description": "Deprecated: use `DELETE /api/hosting/v2/accounts/{username}/websites/{domain}/subdomains/{subdomain}` instead.\n\nDelete an existing subdomain from the selected website.\n\nUse this endpoint to remove subdomains that are no longer needed.",
         "operationId": "hosting_deleteWebsiteSubdomainV1",
         "parameters": [
           {
@@ -7970,7 +8034,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/domains/verify-ownership": {
@@ -9861,7 +9927,7 @@
           "Hosting: PHP"
         ],
         "summary": "Update PHP version",
-        "description": "Changes the PHP version of the website.\n\nUse the Get PHP details endpoint to see the versions available for the website.",
+        "description": "Deprecated: use `PATCH /api/hosting/v2/accounts/{username}/websites/{domain}/php/version` instead.\n\nChanges the PHP version of the website.\n\nUse the Get PHP details endpoint to see the versions available for the website.",
         "operationId": "hosting_updatePHPVersionV1",
         "parameters": [
           {
@@ -9901,7 +9967,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase": {
@@ -10556,7 +10624,7 @@
           "Hosting: Websites"
         ],
         "summary": "Deploy static site archive",
-        "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.",
+        "description": "Deprecated: use `POST /api/hosting/v2/accounts/{username}/websites/{domain}/deploy` instead.\n\nDeploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.",
         "operationId": "hosting_deployStaticSiteArchiveV1",
         "parameters": [
           {
@@ -10596,7 +10664,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/websites/{domain}": {
@@ -10625,6 +10695,152 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/websites/{domain}/subdomains/{subdomain}": {
+      "delete": {
+        "tags": [
+          "Hosting: Domains"
+        ],
+        "summary": "Delete website subdomain",
+        "description": "Delete an existing subdomain from the selected website.\n\nUse this endpoint to remove subdomains that are no longer needed.\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same subdomain is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nDeleting a subdomain that does not exist also ends as `succeeded`. Check\nList website subdomains first if the name may be wrong.",
+        "operationId": "hosting_deleteWebsiteSubdomainV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "$ref": "#/components/parameters/subdomain_path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/websites/{domain}/php/version": {
+      "patch": {
+        "tags": [
+          "Hosting: PHP"
+        ],
+        "summary": "Update PHP version",
+        "description": "Changes the PHP version of the website.\n\nUse the Get PHP details endpoint to see the versions available for the website.\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a PHP version change of the same website is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
+        "operationId": "hosting_updatePHPVersionV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Hosting.V1.Php.UpdatePhpVersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/websites/{domain}/deploy": {
+      "post": {
+        "tags": [
+          "Hosting: Websites"
+        ],
+        "summary": "Deploy static site archive",
+        "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy to the same website is already queued\nor running. Poll that job until it finishes, then retry the request.",
+        "operationId": "hosting_deployStaticSiteArchiveV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Hosting.V1.Websites.DeployArchiveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
@@ -12553,6 +12769,101 @@
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
         }
+      }
+    },
+    "/api/managed-apps/v1/data-centers": {
+      "get": {
+        "tags": [
+          "Managed Apps: Data centers"
+        ],
+        "summary": "List data centers",
+        "description": "Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.\n\nUse this endpoint to choose a location before setting up a virtual machine.",
+        "operationId": "managed-apps_listDataCentersV1",
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.DataCenter.DataCenterCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}": {
+      "get": {
+        "tags": [
+          "Managed Apps: Virtual machines"
+        ],
+        "summary": "Get virtual machine",
+        "description": "Retrieve a Managed apps virtual machine with its domains, IP addresses and installed apps.\n\nUse this endpoint to follow the virtual machine `state` and `action_lock`.",
+        "operationId": "managed-apps_getVirtualMachineV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.VirtualMachineResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines": {
+      "get": {
+        "tags": [
+          "Managed Apps: Virtual machines"
+        ],
+        "summary": "List virtual machines",
+        "description": "Retrieve the complete list of your Managed apps virtual machines, newest first, with their domains,\nIP addresses and installed apps. Virtual machines waiting for setup are included in the `initial` state,\nand destroyed ones stay listed in the `destroyed` state.\n\nUse this endpoint to find a virtual machine and the app running on it.",
+        "operationId": "managed-apps_listVirtualMachinesV1",
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.VirtualMachineCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
       }
     },
     "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}": {
@@ -18420,7 +18731,7 @@
           "WordPress: Installations"
         ],
         "summary": "Delete WordPress installation",
-        "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+        "description": "Deprecated: use `DELETE /api/hosting/v2/accounts/{username}/wordpress/{software}` instead.\n\nDelete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
         "operationId": "hosting_deleteWordPressInstallationV1",
         "parameters": [
           {
@@ -18460,7 +18771,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/wordpress/installations/detect": {
@@ -19041,7 +19354,7 @@
           "WordPress: Object Cache"
         ],
         "summary": "Toggle Memcached object cache",
-        "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
+        "description": "Deprecated: use `PATCH /api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle` instead.\n\nActivate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).",
         "operationId": "hosting_toggleMemcachedObjectCacheV1",
         "parameters": [
           {
@@ -19081,7 +19394,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/activate": {
@@ -19090,7 +19405,7 @@
           "WordPress: Plugins"
         ],
         "summary": "Activate WordPress plugin",
-        "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the activation\njob has been queued.",
+        "description": "Deprecated: use `POST /api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/activate` instead.\n\nActivate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the activation\njob has been queued.",
         "operationId": "hosting_activateWordPressPluginV1",
         "parameters": [
           {
@@ -19130,7 +19445,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/deactivate": {
@@ -19188,7 +19505,7 @@
           "WordPress: Plugins"
         ],
         "summary": "Deploy WordPress plugin",
-        "description": "Deploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.",
+        "description": "Deprecated: use `POST /api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy` instead.\n\nDeploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.",
         "operationId": "hosting_deployWordPressPluginV1",
         "parameters": [
           {
@@ -19228,7 +19545,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/install": {
@@ -19487,7 +19806,7 @@
           "WordPress: Plugins"
         ],
         "summary": "Uninstall WordPress plugins",
-        "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the uninstall\njob has been queued.",
+        "description": "Deprecated: use `POST /api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/uninstall` instead.\n\nUninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the uninstall\njob has been queued.",
         "operationId": "hosting_uninstallWordPressPluginsV1",
         "parameters": [
           {
@@ -19527,7 +19846,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/hostinger/update": {
@@ -19536,7 +19857,7 @@
           "WordPress: Plugins"
         ],
         "summary": "Update Hostinger WordPress plugin",
-        "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update job\nhas been queued.",
+        "description": "Deprecated: use\n`POST /api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/hostinger/update`\ninstead.\n\nUpdate a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the update job\nhas been queued.",
         "operationId": "hosting_updateHostingerWordPressPluginV1",
         "parameters": [
           {
@@ -19576,7 +19897,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/update": {
@@ -19683,7 +20006,7 @@
           "WordPress: Themes"
         ],
         "summary": "Deploy WordPress theme",
-        "description": "Deploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.",
+        "description": "Deprecated: use `POST /api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/themes/deploy` instead.\n\nDeploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.",
         "operationId": "hosting_deployWordPressThemeV1",
         "parameters": [
           {
@@ -19723,7 +20046,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/install": {
@@ -19869,7 +20194,7 @@
           "WordPress: Themes"
         ],
         "summary": "Uninstall WordPress themes",
-        "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the uninstall\njob has been queued.",
+        "description": "Deprecated: use `POST /api/hosting/v2/accounts/{username}/wordpress/{software}/themes/uninstall` instead.\n\nUninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: a successful response only means the uninstall\njob has been queued.",
         "operationId": "hosting_uninstallWordPressThemesV1",
         "parameters": [
           {
@@ -19909,7 +20234,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/update": {
@@ -19951,6 +20278,422 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/wordpress/{software}": {
+      "delete": {
+        "tags": [
+          "WordPress: Installations"
+        ],
+        "summary": "Delete WordPress installation",
+        "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nThe deletion job fails if another change to the installation, such as a core\nupdate, is still running. Wait for that job to finish, then retry the deletion.",
+        "operationId": "hosting_deleteWordPressInstallationV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/software_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordPress.V1.Installations.DeleteInstallationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle": {
+      "patch": {
+        "tags": [
+          "WordPress: Object Cache"
+        ],
+        "summary": "Toggle Memcached object cache",
+        "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a Memcached change of the same installation is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
+        "operationId": "hosting_toggleMemcachedObjectCacheV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/software_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordPress.V1.Memcached.ToggleMemcachedRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/activate": {
+      "post": {
+        "tags": [
+          "WordPress: Plugins"
+        ],
+        "summary": "Activate WordPress plugin",
+        "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the activation is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an activation of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+        "operationId": "hosting_activateWordPressPluginV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/software_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordPress.V1.Plugins.ActivatePluginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy": {
+      "post": {
+        "tags": [
+          "WordPress: Plugins"
+        ],
+        "summary": "Deploy WordPress plugin",
+        "description": "Deploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same plugin to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
+        "operationId": "hosting_deployWordPressPluginV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordPress.V1.Plugins.DeployPluginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/uninstall": {
+      "post": {
+        "tags": [
+          "WordPress: Plugins"
+        ],
+        "summary": "Uninstall WordPress plugins",
+        "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+        "operationId": "hosting_uninstallWordPressPluginsV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/software_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordPress.V1.Plugins.UninstallPluginsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/hostinger/update": {
+      "post": {
+        "tags": [
+          "WordPress: Plugins"
+        ],
+        "summary": "Update Hostinger WordPress plugin",
+        "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an update of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+        "operationId": "hosting_updateHostingerWordPressPluginV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/software_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordPress.V1.Plugins.UpdateHostingerPluginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/themes/deploy": {
+      "post": {
+        "tags": [
+          "WordPress: Themes"
+        ],
+        "summary": "Deploy WordPress theme",
+        "description": "Deploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same theme to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
+        "operationId": "hosting_deployWordPressThemeV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordPress.V1.Themes.DeployThemeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v2/accounts/{username}/wordpress/{software}/themes/uninstall": {
+      "post": {
+        "tags": [
+          "WordPress: Themes"
+        ],
+        "summary": "Uninstall WordPress themes",
+        "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of themes on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+        "operationId": "hosting_uninstallWordPressThemesV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/software_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordPress.V1.Themes.UninstallThemesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
@@ -27271,14 +28014,15 @@
             "example": "crawl_permission"
           },
           "status": {
-            "description": "Check outcome. `not_applicable` and `error` checks do not count towards the category score.",
+            "description": "Check outcome. `not_applicable`, `error` and `blocked` checks do not count towards the category score. `blocked`: the site's bot protection kept the check from running.",
             "type": "string",
             "enum": [
               "pass",
               "partial",
               "fail",
               "not_applicable",
-              "error"
+              "error",
+              "blocked"
             ],
             "example": "pass"
           },
@@ -27700,6 +28444,84 @@
         },
         "type": "object"
       },
+      "Billing.V1.Promotion.PromotionCollection": {
+        "description": "Array of [`Billing.V1.Promotion.PromotionResource`](#model/billingv1promotionpromotionresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Billing.V1.Promotion.PromotionResource"
+        }
+      },
+      "Billing.V1.Promotion.PromotionItemResource": {
+        "description": "The plan the trial subscribes you to",
+        "properties": {
+          "id": {
+            "description": "Catalog item ID",
+            "type": "string",
+            "example": "hostingermail-premium"
+          },
+          "period": {
+            "description": "Billing period of the subscription the trial creates",
+            "type": "integer",
+            "example": 1
+          },
+          "period_unit": {
+            "description": "Billing period unit of the subscription the trial creates",
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "year",
+              "none"
+            ],
+            "example": "month"
+          }
+        },
+        "type": "object"
+      },
+      "Billing.V1.Promotion.PromotionResource": {
+        "properties": {
+          "code": {
+            "description": "Promotion code to pass to the claim endpoint",
+            "type": "string",
+            "example": "K9OTUCBMLWEE"
+          },
+          "name": {
+            "description": "Promotion name",
+            "type": "string",
+            "example": "mail-trial"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trial",
+              "typed_trial"
+            ],
+            "example": "trial"
+          },
+          "item": {
+            "$ref": "#/components/schemas/Billing.V1.Promotion.PromotionItemResource"
+          },
+          "trial_type": {
+            "description": "Kind of trial, set only for `typed_trial` promotions; `null` otherwise",
+            "type": "string",
+            "example": "agentic",
+            "nullable": true
+          },
+          "trial_duration_days": {
+            "description": "How many days the trial lasts once claimed",
+            "type": "integer",
+            "example": 30
+          },
+          "expires_at": {
+            "description": "When the promotion stops being claimable",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-31T23:59:59Z"
+          }
+        },
+        "type": "object"
+      },
       "Billing.V1.Subscription.SubscriptionCollection": {
         "description": "Array of [`Billing.V1.Subscription.SubscriptionResource`](#model/billingv1subscriptionsubscriptionresource)",
         "type": "array",
@@ -27775,6 +28597,67 @@
             "format": "date-time",
             "example": "2025-02-28T11:54:22Z",
             "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "Billing.V1.Subscription.TrialSubscriptionResource": {
+        "properties": {
+          "id": {
+            "description": "Subscription ID",
+            "type": "string",
+            "example": "Azz36nUfKX1S1MSF"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hostinger Mail Premium"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "cancelled",
+              "not_renewing",
+              "transferred",
+              "in_trial",
+              "future"
+            ],
+            "example": "in_trial"
+          },
+          "billing_period": {
+            "type": "integer",
+            "example": 1
+          },
+          "billing_period_unit": {
+            "type": "string",
+            "example": "month"
+          },
+          "currency_code": {
+            "type": "string",
+            "example": "USD"
+          },
+          "total_price": {
+            "description": "Total price in cents",
+            "type": "integer",
+            "example": 0
+          },
+          "renewal_price": {
+            "description": "Renewal price in cents",
+            "type": "integer",
+            "example": 299
+          },
+          "trial_ends_at": {
+            "description": "When the trial ends",
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-03-27T11:54:22Z",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2025-02-27T11:54:22Z"
           }
         },
         "type": "object"
@@ -32396,6 +33279,16 @@
             "example": "npm",
             "nullable": true
           },
+          "runtime": {
+            "description": "JavaScript runtime detected for the application",
+            "type": "string",
+            "enum": [
+              "node",
+              "bun"
+            ],
+            "example": "node",
+            "nullable": true
+          },
           "available_scripts": {
             "description": "The scripts configured in the package.json file",
             "type": "array",
@@ -34730,6 +35623,236 @@
             "type": "string",
             "example": "Something bad happened",
             "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Application.ApplicationCollection": {
+        "description": "Array of [`ManagedApps.V1.Application.ApplicationResource`](#model/managedappsv1applicationapplicationresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationResource"
+        }
+      },
+      "ManagedApps.V1.Application.ApplicationResource": {
+        "properties": {
+          "project_name": {
+            "description": "Docker Compose project name of the installed app",
+            "type": "string",
+            "example": "openclaw-x7k2"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "deploying",
+              "running",
+              "starting",
+              "stopping",
+              "stopped",
+              "failed"
+            ],
+            "example": "running"
+          },
+          "application": {
+            "$ref": "#/components/schemas/ManagedApps.V1.Catalog.CatalogApplicationSummaryResource"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Catalog.CatalogApplicationSummaryResource": {
+        "properties": {
+          "id": {
+            "description": "Catalog app ID",
+            "type": "integer",
+            "example": 6
+          },
+          "name": {
+            "description": "Catalog app name",
+            "type": "string",
+            "example": "OpenClaw"
+          },
+          "slug": {
+            "description": "Catalog app slug",
+            "type": "string",
+            "example": "openclaw-microvm"
+          },
+          "version": {
+            "description": "Latest version the catalog offers, `null` when the app does not publish one",
+            "type": "string",
+            "example": "2026.11.10",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.DataCenter.DataCenterCollection": {
+        "description": "Array of [`ManagedApps.V1.DataCenter.DataCenterResource`](#model/managedappsv1datacenterdatacenterresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.DataCenter.DataCenterResource"
+        }
+      },
+      "ManagedApps.V1.DataCenter.DataCenterResource": {
+        "properties": {
+          "id": {
+            "description": "Data center ID",
+            "type": "integer",
+            "example": 1
+          },
+          "code": {
+            "description": "Data center code",
+            "type": "string",
+            "example": "SRV"
+          },
+          "name": {
+            "description": "Data center name",
+            "type": "string",
+            "example": "srv"
+          },
+          "city": {
+            "description": "Data center location city",
+            "type": "string",
+            "example": "Meppel"
+          },
+          "location": {
+            "description": "Data center location country (two letter code)",
+            "type": "string",
+            "example": "NL"
+          },
+          "continent": {
+            "description": "Data center location continent",
+            "type": "string",
+            "example": "Europe"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.VirtualMachine.DomainCollection": {
+        "description": "Array of [`ManagedApps.V1.VirtualMachine.DomainResource`](#model/managedappsv1virtualmachinedomainresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.DomainResource"
+        }
+      },
+      "ManagedApps.V1.VirtualMachine.DomainResource": {
+        "properties": {
+          "fqdn": {
+            "description": "Host name without scheme",
+            "type": "string",
+            "example": "swift-maple-482913.hostingersite.com"
+          },
+          "is_primary": {
+            "description": "Whether the app opens on this domain",
+            "type": "boolean",
+            "example": true
+          },
+          "state": {
+            "description": "`pending` until the domain answers, `deleted` once the virtual machine is destroyed",
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "deleted"
+            ],
+            "example": "active"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.VirtualMachine.VirtualMachineCollection": {
+        "description": "Array of [`ManagedApps.V1.VirtualMachine.VirtualMachineResource`](#model/managedappsv1virtualmachinevirtualmachineresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.VirtualMachineResource"
+        }
+      },
+      "ManagedApps.V1.VirtualMachine.VirtualMachineResource": {
+        "properties": {
+          "id": {
+            "description": "Virtual machine ID",
+            "type": "string",
+            "example": "0f9c1d2e-7b4a-4c3d-9e8f-1a2b3c4d5e6f"
+          },
+          "hostname": {
+            "type": "string",
+            "example": "swift-maple-482913.hostingersite.com"
+          },
+          "state": {
+            "description": "`initial` until the virtual machine is set up",
+            "type": "string",
+            "enum": [
+              "initial",
+              "creating",
+              "starting",
+              "running",
+              "suspending",
+              "unsuspending",
+              "error",
+              "suspended",
+              "stopped",
+              "stopping",
+              "destroying",
+              "destroyed",
+              "recreating",
+              "restoring",
+              "transferring"
+            ],
+            "example": "running"
+          },
+          "action_lock": {
+            "description": "Whether an action is in progress on the virtual machine",
+            "type": "string",
+            "enum": [
+              "unlocked",
+              "locked"
+            ],
+            "example": "unlocked"
+          },
+          "domains": {
+            "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.DomainCollection"
+          },
+          "ip_addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "181.215.69.20",
+              "2a02:4780:d:5b6d::1"
+            ]
+          },
+          "cpu_count": {
+            "type": "integer",
+            "example": 2
+          },
+          "memory_bytes": {
+            "type": "integer",
+            "example": 8589934592
+          },
+          "disk_bytes": {
+            "type": "integer",
+            "example": 107374182400
+          },
+          "bandwidth_bytes": {
+            "description": "Monthly bandwidth quota, `null` until one is assigned",
+            "type": "integer",
+            "example": 10995116277760,
+            "nullable": true
+          },
+          "applications": {
+            "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationCollection"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "type": "object"
@@ -39333,6 +40456,16 @@
           "example": 9693613
         }
       },
+      "promotionCode": {
+        "name": "promotionCode",
+        "in": "path",
+        "description": "Promotion code, the `code` of a promotion from the claimable promotion list",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "example": "K9OTUCBMLWEE"
+        }
+      },
       "subscriptionId": {
         "name": "subscriptionId",
         "in": "path",
@@ -40150,6 +41283,17 @@
           "nullable": true
         }
       },
+      "managed_apps_virtual_machine_id": {
+        "name": "virtualMachineId",
+        "in": "path",
+        "description": "Virtual machine ID",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid",
+          "example": "0f9c1d2e-7b4a-4c3d-9e8f-1a2b3c4d5e6f"
+        }
+      },
       "reach_automation_sort_direction": {
         "name": "sort_direction",
         "in": "query",
@@ -40606,6 +41750,12 @@
       "name": "Billing: Payment methods",
       "description": "Review and manage the payment methods linked to your\nHostinger account. Enjoy a secure and convenient overview\nfor handling billing and transactions.",
       "x-displayName": "Payment methods",
+      "x-parent": "Billing"
+    },
+    {
+      "name": "Billing: Promotions",
+      "description": "Billing: Promotions",
+      "x-displayName": "Promotions",
       "x-parent": "Billing"
     },
     {
@@ -41161,6 +42311,21 @@
       "x-parent": "GPU"
     },
     {
+      "name": "Managed Apps"
+    },
+    {
+      "name": "Managed Apps: Data centers",
+      "description": "List the data centers a Managed apps virtual machine can be set\nup in, with the city, country and continent of each.",
+      "x-displayName": "Data centers",
+      "x-parent": "Managed Apps"
+    },
+    {
+      "name": "Managed Apps: Virtual machines",
+      "description": "View the virtual machines that run your Managed apps. Each\nvirtual machine runs one app, such as OpenClaw, Hermes, n8n or\nPaperclip, as a Docker Compose project, and answers on its own\ndomain and IP addresses.",
+      "x-displayName": "Virtual machines",
+      "x-parent": "Managed Apps"
+    },
+    {
       "name": "Ecommerce"
     },
     {
@@ -41238,6 +42403,7 @@
         "Billing: Catalog",
         "Billing: Orders",
         "Billing: Payment methods",
+        "Billing: Promotions",
         "Billing: Subscriptions"
       ]
     },
@@ -41375,6 +42541,13 @@
         "GPU: Catalog",
         "GPU: Instances",
         "GPU: Exposed services"
+      ]
+    },
+    {
+      "name": "Managed Apps",
+      "tags": [
+        "Managed Apps: Data centers",
+        "Managed Apps: Virtual machines"
       ]
     },
     {
