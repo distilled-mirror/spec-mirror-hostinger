@@ -8,7 +8,7 @@
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "6.5.0",
+    "version": "6.12.1",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -6707,6 +6707,384 @@
         }
       }
     },
+    "/api/horizons/v1/websites/{websiteId}/clone": {
+      "post": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "Clone website",
+        "description": "Clone a Hostinger AI Builder website into a new website.\\n\nUse this tool when the user wants a copy of an existing website, for example to try out\nchanges without touching the original.\\n\nThis tool returns the ID and URL of the newly created copy.\nThe original website is left untouched.\\n\nTo edit the copy, use the `Edit website` tool with the returned website ID, or the user can\nopen the provided website URL in Hostinger AI Builder interface.",
+        "operationId": "horizons_cloneWebsiteV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_id_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.CreatedWebsiteResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/horizons/v1/websites": {
+      "get": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "Get website list",
+        "description": "List the Hostinger AI Builder websites the user owns.\\n\nUse this tool when the user asks which websites they have, or when you need a website ID\nbefore editing, publishing or cloning a website.\\n\nEach website is returned with its ID, status, domain and the URL to open it\nin Hostinger AI Builder interface.\\n\nThe complete list of websites is returned in a single response - it is not paginated.",
+        "operationId": "horizons_getWebsiteListV1",
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "Create website",
+        "description": "Create new Hostinger AI Builder website from the given message.\\n\nUse this tool when user asks you to create a website, landing page, blog\nor any other type of application.\\n\nThis tool initiates the website creation process and returns a website URL, ID and build `task`.\nThe generation happens asynchronously. To learn whether it succeeded, poll the\n`Get website build task` tool with `task.id`; `is_generating` turning false on `Get website`\nhappens whether the build completed or failed.\\n\nAfter invoking this tool, your chat reply must be EXACTLY 1 sentence summarizing\nthat Hostinger AI Builder is now creating their website and it will be ready in a few minutes\nand you should provide the website URL to the user immediately\nDo not write code.\\n\\nTo edit afterwards, use the `Edit website` tool with the returned\nwebsite ID, or the user can go to Hostinger AI Builder interface in the provided website URL.\nIf the tool call fails with an error, you should provide a clear explanation of the error\nand do not generate code yourself in the chat.\n\\n\nTECHNOLOGY STACK CONSTRAINTS (STRICTLY ENFORCED):\\n\nThe environment is limited to the following technologies.\nYou MUST NOT use, suggest, or implement any technology outside this list:\\n\n\\n\n- Language: JavaScript ONLY.\n- Languages like TypeScript, Rust, Python, Java, PHP, etc., are STRICTLY PROHIBITED.\\n\n- Framework: React.\\n\n- Navigation: React Router.\\n\n- Styling: TailwindCSS.\\n\n- Components: shadcn/ui (built with @radix-ui primitives).\\n\n- Icons: Lucide React.\\n\n- Animations: Framer Motion.\\n\n\\n\nBACKEND & DATA STORAGE:\\n\n- Hostinger AI Builder integrated backend is the EXCLUSIVE solution for persistent data storage,\nauthentication, and database needs.\\n\n- Local databases (SQLite, MySQL, etc.) are STRICTLY PROHIBITED.\\n\n- Third-party services (Firebase, AWS Amplify) are allowed ONLY if explicitly requested by the user.\\n\n\\n\nMAPS:\\n\n- OpenStreetMap is the default provider.\\n\n- Alternative providers (Google Maps, Mapbox) are allowed ONLY if explicitly requested by the user.\\n",
+        "operationId": "horizons_createWebsiteV1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Horizons.V1.Websites.CreateWebsiteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.CreatedWebsiteResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/horizons/v1/websites/{websiteId}/messages": {
+      "post": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "Edit website",
+        "description": "Edit an existing Hostinger AI Builder website with a follow-up message.\\n\nUse this tool when the user wants to change, extend or fix a website that already exists.\\n\nThis tool queues the requested changes and returns the website URL, ID and build `task`.\nThe changes are applied asynchronously. To learn whether they were applied, poll the\n`Get website build task` tool with `task.id`; `is_generating` turning false on `Get website`\nhappens whether the build completed or failed.\\n\nAfter invoking this tool, your chat reply must be EXACTLY 1 sentence summarizing\nthat Hostinger AI Builder is now applying the requested changes and they will be ready\nin a few minutes, and you should provide the website URL to the user immediately.\nDo not write code.\\n\nIf the tool call fails with an error, you should provide a clear explanation of the error\nand do not generate code yourself in the chat.",
+        "operationId": "horizons_editWebsiteV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_id_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Horizons.V1.Websites.EditWebsiteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.CreatedWebsiteResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/horizons/v1/websites/{websiteId}/publish": {
+      "post": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "Publish website",
+        "description": "Publish a Hostinger AI Builder website so its latest changes go live.\\n\nUse this tool when the user asks to publish, deploy or make their website live.\\n\nIf you created or edited the website in this conversation, first check its build with the\n`Get website build task` tool and publish only when its `state` is `TASK_STATE_COMPLETED`.\nAfter a failed build, tell the user instead of publishing.\\n\nThis tool starts the publish process and returns the URL the website will be live on.\nPublishing happens asynchronously and takes a few minutes.\\n\nSet `is_template` only when the user explicitly asks to share the website as a template:\ntrue adds a \"Use template\" banner to its published pages that copies the website into the\nvisitor's own account, and false removes it. Leave it out to keep the current setting.\\n\nAfter invoking this tool, your chat reply must be EXACTLY 1 sentence summarizing\nthat the website is being published and you should provide the published URL to the user immediately.",
+        "operationId": "horizons_publishWebsiteV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_id_path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Horizons.V1.Websites.PublishWebsiteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.PublishedWebsiteResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/horizons/v1/websites/{websiteId}": {
+      "get": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "Get website",
+        "description": "Get the link for the user to open their website in Hostinger AI Builder interface.\\n\nUse this tool when the user wants the link to an existing website, or when you need its\nwebsite URL before or after editing it.\\n\n`is_in_progress` is true while changes are being generated or the website is being published;\nwait until it is false before publishing. `is_generating` is true while changes are being generated,\nand `actions_in_progress` has `website_publish` while the website is being published.\n`is_generating` turns false whether the build completed or failed: use the `Get website build task`\ntool to learn its outcome.\n`published_at` is when the website was last published,\n`is_template` is whether its published pages show the \"Use template\" banner, and\n`has_ecommerce_store` is whether it has an online store.\\n\nWebsites can be edited with the `Edit website` tool, or by the user in Hostinger AI Builder\ninterface in the provided website URL.",
+        "operationId": "horizons_getWebsiteV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_id_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteUrlResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/horizons/v1/websites/{websiteId}/tasks/{taskId}": {
+      "get": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "Get website build task",
+        "description": "Get the state and outcome of a website build started by the `Create website` or `Edit website` tool.\\n\nUse this tool with the `task.id` those tools return to find out whether the build completed or failed.\nPoll it every 30 seconds or so while `state` is `TASK_STATE_SUBMITTED` or `TASK_STATE_WORKING`.\\n\nWhen `state` is `TASK_STATE_FAILED` or `TASK_STATE_REJECTED`, the website does not contain the requested\nchanges: tell the user, using `message` and `reason_code`, and do not publish it.\nWhen `state` is `TASK_STATE_CANCELED`, the user stopped the build and changes made before that may be kept:\npublish only if the user asks to.\n`reason_code` `insufficient_credits` means the user must get more credits before building again.\\n\nWhen `state` is `TASK_STATE_COMPLETED`, the website can be published. A `reason_code` of\n`iteration_limit` on a completed build means it stopped early and kept the work done so far.",
+        "operationId": "horizons_getWebsiteBuildTaskV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_id_path"
+          },
+          {
+            "$ref": "#/components/parameters/task_id_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.BuildTaskResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/backups": {
+      "post": {
+        "tags": [
+          "Hosting: Backups"
+        ],
+        "summary": "Create account backup",
+        "description": "Requests a new backup of the whole hosting account: its files and databases. Use it to\ntake a fresh backup before changing a website, such as updating WordPress or its plugins.\n\nThe backup is created in the background: the response returns right away with the backup\nrequest in `status: pending`. Poll\nGET /api/hosting/v1/accounts/{username}/backups/requests every minute or so and find the\nrequest by its `id`: it becomes `completed` with the `archive_id` of the new backup, or\n`failed` with the reason in `error`. Requests are listed for a few hours only.\n\nOnly one backup of an account can be created at a time: while one is pending the endpoint\nreturns 409 with its `backup_request_id`; follow that request instead of retrying.\n\nA backup cannot be requested within 24 hours of the previous manual backup, or within\n1 hour of an automatic one: the endpoint then returns 429 with a `Retry-After` header\ngiving the seconds to wait. Do not retry before then.\n\nReturns 422 when the hosting plan does not include manual backups: they come with Business\nand higher plans, not with Starter, Premium or free trial plans.\nProvide the hosting account username in the path; it can be obtained from\nGET /api/hosting/v1/websites (the `username` field).",
+        "operationId": "hosting_createAccountBackupV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRequestResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.BackupRequestConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/backups/requests": {
+      "get": {
+        "tags": [
+          "Hosting: Backups"
+        ],
+        "summary": "List account backup requests",
+        "description": "Returns the recent backup requests of the hosting account, newest first. Use it to follow a\nbackup requested with POST /api/hosting/v1/accounts/{username}/backups: find the request by\nits `id`. It stays `pending` while the backup is created, then becomes `completed` with the\n`archive_id` of the new backup, or `failed` with the reason in `error`.\n\nBackups requested through this API have the type `create`. The list can also contain\n`download_prepare` requests, which follow a backup being prepared for download in hPanel.\n\nRequests are listed for a few hours only; a request that no longer appears is not running.",
+        "operationId": "hosting_listAccountBackupRequestsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRequestCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/backups/restores": {
+      "get": {
+        "tags": [
+          "Hosting: Backups"
+        ],
+        "summary": "List account backup restores",
+        "description": "Returns the 10 most recent backup restores of the hosting account, newest first, in any\nstatus. Use it to check whether a restore is still `processing`, has `completed`, or has\n`failed`; a failed restore gives the reason in `error` and `error_code` when one was\nrecorded. A restore of the account is running when any listed restore is `processing`.\n\nEach restore says what it restored: `domain` for a website, `paths` for files and\n`database_name` for a database. Website and WordPress restores list their files and\ndatabase steps under `children`, each with its own status.\n\nUse `types` to list only restores of some types, e.g. `types=files,databases`.",
+        "operationId": "hosting_listAccountBackupRestoresV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/hosting_backup_restore_types"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRestoreCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/hosting/v1/accounts/{username}/websites/{domain}/cache/clear": {
       "delete": {
         "tags": [
@@ -10353,6 +10731,65 @@
         }
       }
     },
+    "/api/hosting/v1/service-notices": {
+      "get": {
+        "tags": [
+          "Hosting: Service Notices"
+        ],
+        "summary": "List service notices",
+        "description": "Returns the restrictions and suspensions on the Web and Cloud hosting plans the authenticated\nclient owns or has full access to. It answers why a website is down, unreachable, suspended or\nshowing a visitor check (captcha), and every parameter is optional.\n\nEach item has a `type`: `recaptcha` (visitors pass a check before the website opens),\n`temporary_block` (requests are answered with HTTP 408 for a while), `ip_drop` (traffic to the\nserver IP is dropped), `database_restriction` (the database's users cannot connect for a while)\nor `suspension` (one website or the whole plan is suspended). `scope` tells what it applies to,\n`is_in_effect` whether it applies right now, and `note` carries the message from Hostinger about\nit; for a suspension it explains the reason when there is a message for it.\n\nItems in effect come first, then the newest. Ended ones are included; suspensions are listed\nfrom November 2026. Use `website_domains` to get what affects the given websites: their own\nitems and the plan-wide ones (whole plan, account, server IP, database).",
+        "operationId": "hosting_listServiceNoticesV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          },
+          {
+            "$ref": "#/components/parameters/service_notice_order_ids"
+          },
+          {
+            "$ref": "#/components/parameters/service_notice_types"
+          },
+          {
+            "$ref": "#/components/parameters/service_notice_website_domains"
+          },
+          {
+            "$ref": "#/components/parameters/service_notice_is_in_effect"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Hosting.V1.ServiceNotices.ServiceNoticeCollection"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/hosting/v1/accounts/{username}/websites/{domain}/ssl/setup": {
       "post": {
         "tags": [
@@ -10711,7 +11148,7 @@
           "Hosting: Domains"
         ],
         "summary": "Delete website subdomain",
-        "description": "Delete an existing subdomain from the selected website.\n\nUse this endpoint to remove subdomains that are no longer needed.\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same subdomain is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nDeleting a subdomain that does not exist also ends as `succeeded`. Check\nList website subdomains first if the name may be wrong.",
+        "description": "Delete an existing subdomain from the selected website.\n\nUse this endpoint to remove subdomains that are no longer needed.\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same subdomain is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nDeleting a subdomain that does not exist also ends as `succeeded`. Check\nList website subdomains first if the name may be wrong.",
         "operationId": "hosting_deleteWebsiteSubdomainV2",
         "parameters": [
           {
@@ -10753,7 +11190,7 @@
           "Hosting: PHP"
         ],
         "summary": "Update PHP version",
-        "description": "Changes the PHP version of the website.\n\nUse the Get PHP details endpoint to see the versions available for the website.\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a PHP version change of the same website is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
+        "description": "Changes the PHP version of the website.\n\nUse the Get PHP details endpoint to see the versions available for the website.\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a PHP version change of the same website is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
         "operationId": "hosting_updatePHPVersionV2",
         "parameters": [
           {
@@ -10805,7 +11242,7 @@
           "Hosting: Websites"
         ],
         "summary": "Deploy static site archive",
-        "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy to the same website is already queued\nor running. Poll that job until it finishes, then retry the request.",
+        "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deploy to the same website is already queued\nor running. Poll that job until it finishes, then retry the request.",
         "operationId": "hosting_deployStaticSiteArchiveV2",
         "parameters": [
           {
@@ -12771,6 +13208,368 @@
         }
       }
     },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions/{actionId}": {
+      "get": {
+        "tags": [
+          "Managed Apps: Actions"
+        ],
+        "summary": "Get action",
+        "description": "Retrieve one action run on a Managed apps virtual machine, with its state.\n\nUse this endpoint to follow an action you started until it reaches `success` or `error`.",
+        "operationId": "managed-apps_getActionV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_action_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions": {
+      "get": {
+        "tags": [
+          "Managed Apps: Actions"
+        ],
+        "summary": "List actions",
+        "description": "Retrieve the actions run on a Managed apps virtual machine, such as setup, start, restart, app deploys and\nchanges, newest first, 50 per page, each with its state.\n\nUse this endpoint to see what happened to a virtual machine and whether its last change finished.",
+        "operationId": "managed-apps_listActionsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionCollection"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications": {
+      "get": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "List applications",
+        "description": "Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose\nproject name, state and catalog app.\n\nUse this endpoint to find the `project_name` of an installed app.",
+        "operationId": "managed-apps_listApplicationsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/restart": {
+      "post": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Restart application",
+        "description": "Restart an installed app's containers on its virtual machine. The containers are kept,\nso changes to the .env or images are not applied; save the settings or update the app for that.\nThe virtual machine must be running.\n\nThe action finishes once the app is ready to use, which can take a few minutes.\nFollow it with the returned action ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_restartApplicationV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}": {
+      "get": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Get application settings",
+        "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
+        "operationId": "managed-apps_getApplicationSettingsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationSettingsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/start": {
+      "post": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Start application",
+        "description": "Start an installed app's stopped containers on its virtual machine.\nThe virtual machine must be running.\n\nThe action finishes once the app is ready to use, which can take a few minutes.\nFollow it with the returned action ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_startApplicationV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/stop": {
+      "post": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Stop application",
+        "description": "Stop an installed app's containers on its virtual machine. Files, the .env and data volumes are kept,\nand a stopped app stays stopped when the virtual machine restarts.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_stopApplicationV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}": {
+      "get": {
+        "tags": [
+          "Managed Apps: Catalog"
+        ],
+        "summary": "Get catalog app",
+        "description": "Retrieve a catalog app with the variables its .env takes. Each variable's `default` is the value generated\nfor this virtual machine, such as a fresh access key, or the catalog default.\n\nUse this endpoint to see which variables an app needs before deploying it.",
+        "operationId": "managed-apps_getCatalogAppV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_catalog_application_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Catalog.CatalogApplicationDetailsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog": {
+      "get": {
+        "tags": [
+          "Managed Apps: Catalog"
+        ],
+        "summary": "List catalog apps",
+        "description": "Retrieve the complete list of Managed apps catalog apps, ordered by name; the list is the same for every\nvirtual machine.\n\nUse this endpoint to choose an app and find its catalog app ID.",
+        "operationId": "managed-apps_listCatalogAppsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Catalog.CatalogApplicationCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
     "/api/managed-apps/v1/data-centers": {
       "get": {
         "tags": [
@@ -12858,6 +13657,49 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/metrics": {
+      "get": {
+        "tags": [
+          "Managed Apps: Virtual machines"
+        ],
+        "summary": "Get virtual machine metrics",
+        "description": "Retrieve CPU, memory, disk and network usage of a Managed apps virtual machine over a trailing period.\nA value is `null` when no data was collected for that interval.\n\nUse this endpoint to check whether an app is short of CPU, memory or disk.",
+        "operationId": "managed-apps_getVirtualMachineMetricsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_metrics_period"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Metrics.MetricsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
           },
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -16091,7 +16933,7 @@
           "VPS: Docker Manager"
         ],
         "summary": "Create new project",
-        "description": "Deploy new project from docker-compose.yaml contents or download contents from URL. \n\nURL can be Github repository url in format https://github.com/[user]/[repo]\nand it will be automatically resolved to docker-compose.yaml file in\nmaster branch. Any other URL provided must return docker-compose.yaml\nfile contents.\n\nIf project with the same name already exists, existing project will be replaced.",
+        "description": "Deploy new project from docker-compose.yaml contents or download contents from URL. \n\nURL can be Github repository url in format https://github.com/[user]/[repo]\nand it will be automatically resolved to docker-compose.yaml file in\nmaster branch. Any other URL provided must return docker-compose.yaml\nfile contents.\n\nIf project with the same name already exists, existing project will be replaced.\n\nImages must be prebuilt: services with a `build` section are not supported and fail to deploy.\nUse `image` instead.\n\nThis operation is asynchronous and returns an action. A `success` action does not yet guarantee\nthat the containers are running: after the action finishes, check the project with the\n`Get project containers` endpoint. An empty container list means the deploy failed.",
         "operationId": "VPS_createNewProjectV1",
         "parameters": [
           {
@@ -19070,7 +19912,7 @@
           "WordPress: Installations"
         ],
         "summary": "Update WordPress core",
-        "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
+        "description": "Update the WordPress core for the specified installation (minor update or a\nspecific version).\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a core update of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.",
         "operationId": "hosting_updateWordPressCoreV1",
         "parameters": [
           {
@@ -19266,7 +20108,7 @@
           "WordPress: Maintenance"
         ],
         "summary": "Toggle maintenance mode",
-        "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
+        "description": "Enable or disable maintenance mode for the specified WordPress installation,\nbased on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a maintenance mode change of the same installation\nis already queued or running. Poll that job until it finishes, then retry the request.",
         "operationId": "hosting_toggleMaintenanceModeV1",
         "parameters": [
           {
@@ -19556,7 +20398,7 @@
           "WordPress: Plugins"
         ],
         "summary": "Install WordPress plugins",
-        "description": "Install one or more plugins on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin\nslugs available for installation.\n\nThis operation is asynchronous: a successful response only means the install\njob has been queued, not that the plugins are ready.",
+        "description": "Deprecated: use `POST /api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/install` instead.\n\nInstall one or more plugins on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin\nslugs available for installation.\n\nThis operation is asynchronous: a successful response only means the install\njob has been queued, not that the plugins are ready.",
         "operationId": "hosting_installWordPressPluginsV1",
         "parameters": [
           {
@@ -19596,7 +20438,9 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/available": {
@@ -20294,7 +21138,7 @@
           "WordPress: Installations"
         ],
         "summary": "Delete WordPress installation",
-        "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nThe deletion job fails if another change to the installation, such as a core\nupdate, is still running. Wait for that job to finish, then retry the deletion.",
+        "description": "Delete the specified WordPress installation, with optional file and database\nremoval. This removes all associated components including plugins, themes,\nstaging websites and any other related data.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the deletion is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deletion of the same installation is already\nqueued or running. Poll that job until it finishes, then retry the request.\n\nThe deletion job fails if another change to the installation, such as a core\nupdate, is still running. Wait for that job to finish, then retry the deletion.",
         "operationId": "hosting_deleteWordPressInstallationV2",
         "parameters": [
           {
@@ -20346,7 +21190,7 @@
           "WordPress: Object Cache"
         ],
         "summary": "Toggle Memcached object cache",
-        "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a Memcached change of the same installation is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
+        "description": "Activate or deactivate the Memcached object cache for the specified WordPress\ninstallation, based on the `enabled` flag.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the change is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a Memcached change of the same installation is\nalready queued or running. Poll that job until it finishes, then retry the\nrequest.",
         "operationId": "hosting_toggleMemcachedObjectCacheV2",
         "parameters": [
           {
@@ -20398,7 +21242,7 @@
           "WordPress: Plugins"
         ],
         "summary": "Activate WordPress plugin",
-        "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the activation is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an activation of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+        "description": "Activate an installed plugin on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the activation is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an activation of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
         "operationId": "hosting_activateWordPressPluginV2",
         "parameters": [
           {
@@ -20450,7 +21294,7 @@
           "WordPress: Plugins"
         ],
         "summary": "Deploy WordPress plugin",
-        "description": "Deploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same plugin to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
+        "description": "Deploy a WordPress plugin from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress plugin that has been uploaded to the website's directory.\nThe plugin will be activated and made available in the WordPress admin panel.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same plugin to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
         "operationId": "hosting_deployWordPressPluginV2",
         "parameters": [
           {
@@ -20496,13 +21340,65 @@
         }
       }
     },
+    "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/install": {
+      "post": {
+        "tags": [
+          "WordPress: Plugins"
+        ],
+        "summary": "Install WordPress plugins",
+        "description": "Install one or more plugins on an existing WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield). Use GET /api/hosting/v1/wordpress/plugins to discover the plugin\nslugs available for installation.\n\nThis operation is asynchronous: the 202 response means the install is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an install of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+        "operationId": "hosting_installWordPressPluginsV2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/software_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordPress.V1.Plugins.InstallPluginsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Jobs.AcceptedJobResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Hosting.V1.Response.JobConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/uninstall": {
       "post": {
         "tags": [
           "WordPress: Plugins"
         ],
         "summary": "Uninstall WordPress plugins",
-        "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+        "description": "Uninstall one or more plugins from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of plugins on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
         "operationId": "hosting_uninstallWordPressPluginsV2",
         "parameters": [
           {
@@ -20554,7 +21450,7 @@
           "WordPress: Plugins"
         ],
         "summary": "Update Hostinger WordPress plugin",
-        "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an update of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
+        "description": "Update a Hostinger plugin to its latest version on a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the update is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while an update of the same plugin on the same\ninstallation is already queued or running. Poll that job until it finishes, then\nretry the request.",
         "operationId": "hosting_updateHostingerWordPressPluginV2",
         "parameters": [
           {
@@ -20606,7 +21502,7 @@
           "WordPress: Themes"
         ],
         "summary": "Deploy WordPress theme",
-        "description": "Deploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same theme to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
+        "description": "Deploy a WordPress theme from an already uploaded directory.\n\nThis endpoint allows you to deploy a WordPress theme that has been uploaded to the website's directory.\nThe theme can be optionally activated after deployment.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deploy of the same theme to the same website\nis already queued or running. Poll that job until it finishes, then retry the\nrequest.",
         "operationId": "hosting_deployWordPressThemeV2",
         "parameters": [
           {
@@ -20658,7 +21554,7 @@
           "WordPress: Themes"
         ],
         "summary": "Uninstall WordPress themes",
-        "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll GET /api/hosting/v1/jobs/{job_id} every\nfew seconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of themes on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
+        "description": "Uninstall one or more themes from a WordPress installation.\n\nProvide the WordPress installation (software) identifier in the path. It can\nbe obtained from GET /api/hosting/v1/wordpress/installations (the `id` field).\n\nThis operation is asynchronous: the 202 response means the uninstall is queued,\nnot finished, and returns a `job_id`. Poll `Get job status` with it every few\nseconds until `status` is `succeeded`, or `failed` with the reason in\n`error.message`.\n\nReturns 409 with a `job_id` while an uninstall of the same set of themes on the\nsame installation is already queued or running. Poll that job until it finishes,\nthen retry the request.",
         "operationId": "hosting_uninstallWordPressThemesV2",
         "parameters": [
           {
@@ -22994,6 +23890,82 @@
         },
         "type": "object"
       },
+      "Horizons.V1.Websites.CreateWebsiteRequest": {
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "array",
+            "items": {
+              "required": [
+                "type",
+                "text"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text"
+                  ],
+                  "example": "text"
+                },
+                "text": {
+                  "description": "Detailed project specification.\nInclude purpose, key features, user flows, data models, and design preferences.\nThe specification should be detailed and comprehensive, covering all aspects of the project.",
+                  "type": "string",
+                  "maxLength": 20000,
+                  "example": "Create a landing page for a coffee shop with a hero section, menu, and contact form"
+                }
+              },
+              "type": "object"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "Horizons.V1.Websites.EditWebsiteRequest": {
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "array",
+            "items": {
+              "required": [
+                "type",
+                "text"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text"
+                  ],
+                  "example": "text"
+                },
+                "text": {
+                  "description": "Detailed description of the changes to apply to the website.\nInclude which sections, features, content or design should change and how.\nThe specification should be detailed and comprehensive, covering all requested changes.",
+                  "type": "string",
+                  "maxLength": 20000,
+                  "example": "Add a testimonials section below the menu and make the hero background green"
+                }
+              },
+              "type": "object"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "Horizons.V1.Websites.PublishWebsiteRequest": {
+        "properties": {
+          "is_template": {
+            "description": "Set to true to publish the website as a template: its published pages show a \"Use template\" banner\nthat copies the website into the visitor's own account. Set to false to remove the banner.\nLeave it out to keep the current setting.",
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "type": "object"
+      },
       "Hosting.V1.Cache.ToggleCacheRequest": {
         "required": [
           "enabled"
@@ -23726,7 +24698,7 @@
             "nullable": true
           },
           "entry_file": {
-            "description": "The main entry point file for the application",
+            "description": "The main entry point file for the application.\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.",
             "type": "string",
             "maxLength": 200,
             "minLength": 1,
@@ -23748,7 +24720,7 @@
             "nullable": true
           },
           "runtime": {
-            "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the runtime stored in the build settings (node when none are stored).",
+            "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the runtime stored in the build settings (node when none are stored).\nUse bun for a TypeScript entry file.",
             "type": "string",
             "enum": [
               "node",
@@ -23886,7 +24858,7 @@
             "nullable": true
           },
           "entry_file": {
-            "description": "The main entry point file for the application\n(required for express, fastify, nest, nuxt and hono app types)",
+            "description": "The main entry point file for the application\n(required for express, fastify, nest, nuxt and hono app types).\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.",
             "type": "string",
             "maxLength": 200,
             "minLength": 1,
@@ -23908,7 +24880,7 @@
             "nullable": true
           },
           "runtime": {
-            "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the stored value (node for new settings).",
+            "description": "JavaScript runtime that runs the application. Install and build steps still use Node.js.\nOmit it to keep the stored value (node for new settings).\nUse bun for a TypeScript entry file.",
             "type": "string",
             "enum": [
               "node",
@@ -24193,6 +25165,24 @@
             "description": "Relative path to the archive file from website root directory",
             "type": "string",
             "example": "uploads/archive.zip"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.VirtualMachine.MetricsRequest": {
+        "required": [
+          "period"
+        ],
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "6months"
+            ],
+            "example": "daily"
           }
         },
         "type": "object"
@@ -31918,6 +32908,527 @@
         },
         "type": "object"
       },
+      "Horizons.V1.Websites.BuildTaskResource": {
+        "required": [
+          "id",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "description": "The build task ID, used with the `Get website build task` tool",
+            "type": "string",
+            "example": "223e4567-e89b-12d3-a456-426614174000"
+          },
+          "state": {
+            "description": "The build state. `TASK_STATE_SUBMITTED` and `TASK_STATE_WORKING` mean the build is still running.\n`TASK_STATE_COMPLETED` means it finished. `TASK_STATE_FAILED` means it broke, and\n`TASK_STATE_REJECTED` means it never started: the website does not contain the requested changes.\n`TASK_STATE_CANCELED` means the user stopped it; changes made before that may be kept.",
+            "type": "string",
+            "enum": [
+              "TASK_STATE_SUBMITTED",
+              "TASK_STATE_WORKING",
+              "TASK_STATE_COMPLETED",
+              "TASK_STATE_FAILED",
+              "TASK_STATE_REJECTED",
+              "TASK_STATE_CANCELED"
+            ],
+            "example": "TASK_STATE_WORKING"
+          },
+          "updated_at": {
+            "description": "When the build last changed state",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-23T10:00:00Z",
+            "nullable": true
+          },
+          "reason_code": {
+            "description": "Why the build stopped, or null. `insufficient_credits`: the user has no credits left;\n`execution_error` or `missing_result`: the build broke; `iteration_limit`: the build stopped early\nand kept the work done so far.",
+            "type": "string",
+            "enum": [
+              "iteration_limit",
+              "insufficient_credits",
+              "execution_error",
+              "missing_result"
+            ],
+            "example": "insufficient_credits",
+            "nullable": true
+          },
+          "message": {
+            "description": "Guidance to tell the user about the build outcome, or null",
+            "type": "string",
+            "example": "You have run out of credits. Top up to continue building.",
+            "nullable": true
+          },
+          "summary": {
+            "description": "An internal changelog entry describing what the build changed, or null until the build ends.\nRewrite it in plain language before showing it to the user.",
+            "type": "string",
+            "example": "Added a contact form to the homepage.",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "Horizons.V1.Websites.CreatedWebsiteResource": {
+        "required": [
+          "website_url",
+          "website_id"
+        ],
+        "properties": {
+          "website_url": {
+            "description": "The website URL for the user to access their website in Hostinger AI Builder interface",
+            "type": "string",
+            "example": "https://ai-builder.hostinger.com/123e4567-e89b-12d3-a456-426614174000?location=chatgpt"
+          },
+          "website_id": {
+            "description": "The website ID",
+            "type": "string",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "task": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Horizons.V1.Websites.BuildTaskResource"
+              }
+            ],
+            "nullable": true,
+            "description": "The build this call started. Poll it with the `Get website build task` tool to learn whether\nthe build completed or failed. Null when the call started no build."
+          }
+        },
+        "type": "object"
+      },
+      "Horizons.V1.Websites.PublishedWebsiteResource": {
+        "required": [
+          "status",
+          "published_url",
+          "website_url",
+          "website_id"
+        ],
+        "properties": {
+          "status": {
+            "description": "Always `publishing` - the build runs asynchronously after this response",
+            "type": "string",
+            "enum": [
+              "publishing"
+            ],
+            "example": "publishing"
+          },
+          "published_url": {
+            "description": "The URL the published website will be live on in a few minutes",
+            "type": "string",
+            "example": "https://palegreen-dragonfly-303128.hostingersite.com"
+          },
+          "website_url": {
+            "description": "The website URL for the user to track progress in Hostinger AI Builder interface",
+            "type": "string",
+            "example": "https://ai-builder.hostinger.com/123e4567-e89b-12d3-a456-426614174000?location=chatgpt"
+          },
+          "website_id": {
+            "description": "The website ID",
+            "type": "string",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          }
+        },
+        "type": "object"
+      },
+      "Horizons.V1.Websites.WebsiteCollection": {
+        "description": "Array of [`Horizons.V1.Websites.WebsiteResource`](#model/horizonsv1websiteswebsiteresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteResource"
+        }
+      },
+      "Horizons.V1.Websites.WebsiteResource": {
+        "required": [
+          "website_id",
+          "status",
+          "created_at",
+          "website_url"
+        ],
+        "properties": {
+          "website_id": {
+            "description": "The website ID",
+            "type": "string",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "description": {
+            "description": "The website description",
+            "type": "string",
+            "example": "Coffee shop landing page",
+            "nullable": true
+          },
+          "domain": {
+            "description": "The domain the website is published on, if it has been published",
+            "type": "string",
+            "example": "example.com",
+            "nullable": true
+          },
+          "status": {
+            "description": "The website status",
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "deleting",
+              "deleted"
+            ],
+            "example": "active"
+          },
+          "created_at": {
+            "description": "The website creation date",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-15T10:30:45Z"
+          },
+          "website_url": {
+            "description": "The website URL for the user to access their website in Hostinger AI Builder interface",
+            "type": "string",
+            "example": "https://ai-builder.hostinger.com/123e4567-e89b-12d3-a456-426614174000"
+          }
+        },
+        "type": "object"
+      },
+      "Horizons.V1.Websites.WebsiteUrlResource": {
+        "required": [
+          "website_url"
+        ],
+        "properties": {
+          "website_url": {
+            "description": "The website URL for the user to access their website in Hostinger AI Builder interface",
+            "type": "string",
+            "example": "https://ai-builder.hostinger.com/123e4567-e89b-12d3-a456-426614174000?location=chatgpt"
+          },
+          "published_at": {
+            "description": "When the website was last published, or null if it has never been published",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-15T10:30:45Z",
+            "nullable": true
+          },
+          "is_template": {
+            "description": "Whether the website is published as a template, so its published pages show a \"Use template\" banner",
+            "type": "boolean",
+            "example": false
+          },
+          "is_in_progress": {
+            "description": "Whether Hostinger AI Builder is still generating changes or publishing the website.\nPublishing is refused while it is true, and editing while changes are being generated.\nAn unfinished template migration also refuses publishing, with its own error,\nwithout setting this flag.",
+            "type": "boolean",
+            "example": false
+          },
+          "is_generating": {
+            "description": "Whether Hostinger AI Builder is generating changes to the website. Editing and publishing are refused\nwhile it is true",
+            "type": "boolean",
+            "example": false
+          },
+          "actions_in_progress": {
+            "description": "What is running on the website right now: `website_publish` while it is being published right now,\nwhen publishing is refused; empty otherwise. An unfinished template migration also refuses publishing,\nwith its own error, without appearing here.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "website_publish"
+            },
+            "example": []
+          },
+          "has_ecommerce_store": {
+            "description": "Whether the website has an ecommerce store",
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Backups.BackupRequestCollection": {
+        "description": "Array of [`Hosting.V1.Backups.BackupRequestResource`](#model/hostingv1backupsbackuprequestresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRequestResource"
+        }
+      },
+      "Hosting.V1.Backups.BackupRequestResource": {
+        "description": "Backup operation running in the background.",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "created_at",
+          "updated_at",
+          "error",
+          "archive_id",
+          "snapshot_id"
+        ],
+        "properties": {
+          "id": {
+            "description": "Backup request ID (UUID), as returned when the backup was requested",
+            "type": "string",
+            "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
+          },
+          "type": {
+            "description": "`create` for a backup of the account, such as one requested through this API;\n`download_prepare` for a backup being prepared for download in hPanel.",
+            "type": "string",
+            "enum": [
+              "create",
+              "download_prepare"
+            ],
+            "example": "create"
+          },
+          "status": {
+            "description": "`pending` while the operation runs, then `completed` or `failed`",
+            "type": "string",
+            "enum": [
+              "pending",
+              "completed",
+              "failed"
+            ],
+            "example": "completed"
+          },
+          "created_at": {
+            "description": "When the backup operation was requested",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-19T08:15:00Z"
+          },
+          "updated_at": {
+            "description": "When the status last changed",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-19T08:21:10Z"
+          },
+          "error": {
+            "description": "Why the operation failed, `null` unless the status is `failed`",
+            "type": "string",
+            "example": "A backup was created recently, try again later",
+            "nullable": true
+          },
+          "archive_id": {
+            "description": "ID of the created backup, `null` until a `create` request is `completed`",
+            "type": "string",
+            "example": "0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+            "nullable": true
+          },
+          "snapshot_id": {
+            "description": "ID of the backup part being prepared for download, `null` unless the type is `download_prepare`",
+            "type": "string",
+            "example": "121dba56",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Backups.BackupRestoreCollection": {
+        "description": "Array of [`Hosting.V1.Backups.BackupRestoreResource`](#model/hostingv1backupsbackuprestoreresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRestoreResource"
+        }
+      },
+      "Hosting.V1.Backups.BackupRestoreResource": {
+        "description": "Backup restore of a hosting account.",
+        "required": [
+          "id",
+          "snapshot_name",
+          "domain",
+          "paths",
+          "database_name",
+          "type",
+          "status",
+          "error",
+          "error_code",
+          "created_at",
+          "completed_at",
+          "children"
+        ],
+        "properties": {
+          "id": {
+            "description": "ID of the restore",
+            "type": "integer",
+            "example": 123456
+          },
+          "snapshot_name": {
+            "description": "Name of the restored backup part, `null` for website and WordPress restores",
+            "type": "string",
+            "example": "files-u123456789-20261104194506-hostbackup",
+            "nullable": true
+          },
+          "domain": {
+            "description": "Domain of the restored website, followed by its subdirectory when it has one; `null` for other restores",
+            "type": "string",
+            "example": "example.com",
+            "nullable": true
+          },
+          "paths": {
+            "description": "Restored files and directories, each the account username followed by the path inside the home directory; the username alone means the whole home directory. Website and WordPress restores list the paths of their files step. `null` when the whole files backup was restored, the restore has no files, or the paths were not recorded",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "u123456789/domains/example.com/public_html"
+            },
+            "example": [
+              "u123456789/domains/example.com/public_html/wp-content"
+            ],
+            "nullable": true
+          },
+          "database_name": {
+            "description": "Restored database; website and WordPress restores show the database of their database step. `null` when the restore has no database",
+            "type": "string",
+            "example": "u123456789_wp",
+            "nullable": true
+          },
+          "type": {
+            "description": "What was restored",
+            "type": "string",
+            "enum": [
+              "files",
+              "databases",
+              "websites",
+              "wordpress"
+            ],
+            "example": "files"
+          },
+          "status": {
+            "description": "`processing` while the restore runs, then `completed` or `failed`",
+            "type": "string",
+            "enum": [
+              "processing",
+              "completed",
+              "failed"
+            ],
+            "example": "failed"
+          },
+          "error": {
+            "description": "Why the restore failed, `null` when it did not fail or no reason was recorded",
+            "type": "string",
+            "example": "Not enough disk space to restore the backup. Free up space or upgrade the plan and try again.",
+            "nullable": true
+          },
+          "error_code": {
+            "description": "Machine-readable reason of `error`, such as `disk_quota_exceeded`, `null` when `error` is `null`. A restore with steps reports the failure of the step that failed; `unknown` when the failure is not recognised. New codes can be added, so handle unlisted values",
+            "type": "string",
+            "example": "disk_quota_exceeded",
+            "nullable": true
+          },
+          "created_at": {
+            "description": "When the restore was started",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-10T08:15:00Z"
+          },
+          "completed_at": {
+            "description": "When the restore finished, `null` while it is processing",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-10T08:17:30Z",
+            "nullable": true
+          },
+          "children": {
+            "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRestoreStepCollection"
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Backups.BackupRestoreStepCollection": {
+        "description": "Array of [`Hosting.V1.Backups.BackupRestoreStepResource`](#model/hostingv1backupsbackuprestorestepresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Hosting.V1.Backups.BackupRestoreStepResource"
+        }
+      },
+      "Hosting.V1.Backups.BackupRestoreStepResource": {
+        "description": "Step of a website or WordPress backup restore.",
+        "required": [
+          "id",
+          "snapshot_name",
+          "domain",
+          "paths",
+          "database_name",
+          "type",
+          "status",
+          "error",
+          "error_code",
+          "created_at",
+          "completed_at"
+        ],
+        "properties": {
+          "id": {
+            "description": "ID of the restore step",
+            "type": "integer",
+            "example": 123457
+          },
+          "snapshot_name": {
+            "description": "Name of the restored backup part",
+            "type": "string",
+            "example": "files-u123456789-20261104194506-hostbackup",
+            "nullable": true
+          },
+          "domain": {
+            "description": "Domain of the restored website, `null` when the step has none",
+            "type": "string",
+            "example": null,
+            "nullable": true
+          },
+          "paths": {
+            "description": "Restored files and directories, each the account username followed by the path inside the home directory; `null` when the step restored no files or the paths were not recorded",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "u123456789/domains/example.com/public_html"
+            },
+            "example": [
+              "u123456789/domains/example.com/public_html"
+            ],
+            "nullable": true
+          },
+          "database_name": {
+            "description": "Restored database, `null` when the step has no database",
+            "type": "string",
+            "example": "u123456789_wp",
+            "nullable": true
+          },
+          "type": {
+            "description": "What the step restores",
+            "type": "string",
+            "enum": [
+              "files",
+              "databases",
+              "websites",
+              "wordpress"
+            ],
+            "example": "files"
+          },
+          "status": {
+            "description": "`processing` while the step runs, then `completed` or `failed`",
+            "type": "string",
+            "enum": [
+              "processing",
+              "completed",
+              "failed"
+            ],
+            "example": "completed"
+          },
+          "error": {
+            "description": "Why the step failed, `null` when it did not fail or no reason was recorded",
+            "type": "string",
+            "example": null,
+            "nullable": true
+          },
+          "error_code": {
+            "description": "Machine-readable reason of `error`, `null` when `error` is `null`",
+            "type": "string",
+            "example": null,
+            "nullable": true
+          },
+          "created_at": {
+            "description": "When the step was started",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-10T08:15:02Z"
+          },
+          "completed_at": {
+            "description": "When the step finished, `null` while it is processing",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-10T08:21:05Z",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
       "Hosting.V1.Cache.CacheStatusResource": {
         "required": [
           "is_enabled",
@@ -32926,7 +34437,7 @@
         ],
         "properties": {
           "job_id": {
-            "description": "Job ID (UUID) used to poll GET /api/hosting/v1/jobs/{job_id} for the status",
+            "description": "Job ID (UUID) to poll with `Get job status` for the status",
             "type": "string",
             "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
           }
@@ -33107,7 +34618,7 @@
             "nullable": true
           },
           "entry_file": {
-            "description": "The main entry point file for the application",
+            "description": "The main entry point file for the application.\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.",
             "type": "string",
             "example": "server.js",
             "nullable": true
@@ -33262,7 +34773,7 @@
             "nullable": true
           },
           "entry_file": {
-            "description": "The main entry point file for the application",
+            "description": "The main entry point file for the application.\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.",
             "type": "string",
             "example": "server.js",
             "nullable": true
@@ -33541,7 +35052,7 @@
             "nullable": true
           },
           "entry_file": {
-            "description": "The main entry point file for the application",
+            "description": "The main entry point file for the application.\nIt can be JavaScript (`.js`, `.mjs`, `.cjs`) or TypeScript (`.ts`, `.mts`, `.tsx`).\nA TypeScript entry file needs the `bun` runtime, because Node.js can't reliably run TypeScript.",
             "type": "string",
             "example": "server.js",
             "nullable": true
@@ -34210,6 +35721,140 @@
             "description": "Destination URL",
             "type": "string",
             "example": "https://example.com/new-page"
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.ServiceNotices.ServiceNoticeCollection": {
+        "description": "Array of [`Hosting.V1.ServiceNotices.ServiceNoticeResource`](#model/hostingv1servicenoticesservicenoticeresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Hosting.V1.ServiceNotices.ServiceNoticeResource"
+        }
+      },
+      "Hosting.V1.ServiceNotices.ServiceNoticeResource": {
+        "description": "A restriction or suspension on the client's hosting",
+        "required": [
+          "type",
+          "reason",
+          "note",
+          "order_id",
+          "scope",
+          "username",
+          "domain",
+          "path",
+          "ip",
+          "database",
+          "started_at",
+          "expires_at",
+          "ended_at",
+          "is_in_effect"
+        ],
+        "properties": {
+          "type": {
+            "description": "`recaptcha`: visitors must pass a check before the website opens. `temporary_block`: requests\nare answered with HTTP 408 for a while. `ip_drop`: traffic to the server IP is dropped.\n`suspension`: the website (scope `vhost`) or the whole plan (scope `order`) is suspended.\n`database_restriction`: the database's users cannot connect to it for a while.",
+            "type": "string",
+            "enum": [
+              "recaptcha",
+              "temporary_block",
+              "ip_drop",
+              "suspension",
+              "database_restriction"
+            ],
+            "example": "recaptcha"
+          },
+          "reason": {
+            "description": "Latest reason given for it; null when none was given, and for suspensions",
+            "type": "string",
+            "enum": [
+              "traffic_flood",
+              "resource_overuse",
+              "database_load",
+              "slow_queries",
+              "too_many_connections",
+              "high_query_volume"
+            ],
+            "example": "traffic_flood",
+            "nullable": true
+          },
+          "note": {
+            "description": "Message from Hostinger about it, in plain text: the latest note given with a restriction, or the\nexplanation of a suspension's reason, which can still hold a placeholder Hostinger has no value\nfor, such as [mailbox]. Null when there is none",
+            "type": "string",
+            "example": "Queries on this database slowed the whole server down",
+            "nullable": true
+          },
+          "order_id": {
+            "description": "Order the notice belongs to",
+            "type": "integer",
+            "example": 123456
+          },
+          "scope": {
+            "description": "What it applies to: `order` (the whole plan, every hosting account on it), `account` (one hosting\naccount, see `username`), `vhost` (one website, see `domain`), `path` (one path of a website, see\n`domain` and `path`), `ip` (the server IP, see `ip`) or `database` (one database, see `database`).",
+            "type": "string",
+            "enum": [
+              "account",
+              "vhost",
+              "path",
+              "ip",
+              "database",
+              "order"
+            ],
+            "example": "vhost"
+          },
+          "username": {
+            "description": "Hosting account when scope is `account`; null otherwise",
+            "type": "string",
+            "example": "u123456789",
+            "nullable": true
+          },
+          "domain": {
+            "description": "Website when scope is `vhost` or `path`; null otherwise, and when the website was deleted",
+            "type": "string",
+            "example": "example.com",
+            "nullable": true
+          },
+          "path": {
+            "description": "Path of the website when scope is `path`; null otherwise",
+            "type": "string",
+            "example": "/shop/",
+            "nullable": true
+          },
+          "ip": {
+            "description": "Server IP whose traffic is dropped when scope is `ip`; null otherwise",
+            "type": "string",
+            "example": "185.185.185.185",
+            "nullable": true
+          },
+          "database": {
+            "description": "Database when scope is `database`; null otherwise",
+            "type": "string",
+            "example": "u123456789_shop",
+            "nullable": true
+          },
+          "started_at": {
+            "description": "When it started",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-26T10:30:00Z"
+          },
+          "expires_at": {
+            "description": "When it ends by itself; null when it lasts until it is ended",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-26T11:30:00Z",
+            "nullable": true
+          },
+          "ended_at": {
+            "description": "When it was ended before it ran out; null otherwise",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-26T10:45:00Z",
+            "nullable": true
+          },
+          "is_in_effect": {
+            "description": "Whether it applies right now",
+            "type": "boolean",
+            "example": true
           }
         },
         "type": "object"
@@ -35627,6 +37272,50 @@
         },
         "type": "object"
       },
+      "ManagedApps.V1.Action.ActionCollection": {
+        "description": "Array of [`ManagedApps.V1.Action.ActionResource`](#model/managedappsv1actionactionresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+        }
+      },
+      "ManagedApps.V1.Action.ActionResource": {
+        "properties": {
+          "id": {
+            "description": "Action ID",
+            "type": "integer",
+            "example": 1831
+          },
+          "virtual_machine_id": {
+            "description": "Virtual machine ID",
+            "type": "string",
+            "example": "0f9c1d2e-7b4a-4c3d-9e8f-1a2b3c4d5e6f"
+          },
+          "action": {
+            "description": "What the action does, such as `virtual_machine_restart` or `docker_compose_restart`",
+            "type": "string",
+            "example": "docker_compose_restart"
+          },
+          "state": {
+            "description": "`success` and `error` are final; the other states mean the action is queued or running",
+            "type": "string",
+            "enum": [
+              "created",
+              "pending",
+              "delayed",
+              "started",
+              "success",
+              "error"
+            ],
+            "example": "success"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
       "ManagedApps.V1.Application.ApplicationCollection": {
         "description": "Array of [`ManagedApps.V1.Application.ApplicationResource`](#model/managedappsv1applicationapplicationresource)",
         "type": "array",
@@ -35667,6 +37356,152 @@
         },
         "type": "object"
       },
+      "ManagedApps.V1.Application.ApplicationSettingsResource": {
+        "properties": {
+          "project_name": {
+            "description": "Docker Compose project name of the installed app",
+            "type": "string",
+            "example": "openclaw-x7k2"
+          },
+          "content": {
+            "description": "docker-compose.yaml of the app",
+            "type": "string",
+            "example": "services:\n  openclaw:\n    image: ghcr.io/hostinger/hvps-openclaw-microvm:latest\n"
+          },
+          "environment": {
+            "description": "Current .env of the app; secret values come back as `__REDACTED__`",
+            "type": "string",
+            "example": "PORT=8080\nOPENCLAW_GATEWAY_TOKEN=__REDACTED__"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Catalog.CatalogApplicationCollection": {
+        "description": "Array of [`ManagedApps.V1.Catalog.CatalogApplicationResource`](#model/managedappsv1catalogcatalogapplicationresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Catalog.CatalogApplicationResource"
+        }
+      },
+      "ManagedApps.V1.Catalog.CatalogApplicationDetailsResource": {
+        "properties": {
+          "id": {
+            "description": "Catalog app ID",
+            "type": "integer",
+            "example": 6
+          },
+          "name": {
+            "type": "string",
+            "example": "OpenClaw"
+          },
+          "slug": {
+            "type": "string",
+            "example": "openclaw-microvm"
+          },
+          "category": {
+            "type": "string",
+            "example": "AI/ML"
+          },
+          "family": {
+            "description": "Product the app belongs to; apps of one family are variants of the same product.\nCurrently `openclaw`, `hermes`, `n8n` or `paperclip`; more are added as new apps ship.",
+            "type": "string",
+            "example": "openclaw",
+            "nullable": true
+          },
+          "channels": {
+            "$ref": "#/components/schemas/ManagedApps.V1.Catalog.ChannelCollection"
+          },
+          "login_username": {
+            "description": "Fixed username for signing in to the app, `null` when sign-in needs only the login secret",
+            "type": "string",
+            "example": "hermes",
+            "nullable": true
+          },
+          "version": {
+            "description": "Latest version the catalog offers, `null` when the app does not publish one",
+            "type": "string",
+            "example": "2026.11.10",
+            "nullable": true
+          },
+          "documentation_url": {
+            "type": "string",
+            "example": "https://docs.openclaw.ai/",
+            "nullable": true
+          },
+          "kb_url": {
+            "description": "Hostinger knowledge base article",
+            "type": "string",
+            "example": "https://www.hostinger.com/support/openclaw",
+            "nullable": true
+          },
+          "is_recommended": {
+            "type": "boolean",
+            "example": true
+          },
+          "variables": {
+            "$ref": "#/components/schemas/ManagedApps.V1.Catalog.VariableCollection"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Catalog.CatalogApplicationResource": {
+        "properties": {
+          "id": {
+            "description": "Catalog app ID",
+            "type": "integer",
+            "example": 6
+          },
+          "name": {
+            "type": "string",
+            "example": "OpenClaw"
+          },
+          "slug": {
+            "type": "string",
+            "example": "openclaw-microvm"
+          },
+          "category": {
+            "type": "string",
+            "example": "AI/ML"
+          },
+          "family": {
+            "description": "Product the app belongs to; apps of one family are variants of the same product.\nCurrently `openclaw`, `hermes`, `n8n` or `paperclip`; more are added as new apps ship.",
+            "type": "string",
+            "example": "openclaw",
+            "nullable": true
+          },
+          "channels": {
+            "$ref": "#/components/schemas/ManagedApps.V1.Catalog.ChannelCollection"
+          },
+          "login_username": {
+            "description": "Fixed username for signing in to the app, `null` when sign-in needs only the login secret",
+            "type": "string",
+            "example": "hermes",
+            "nullable": true
+          },
+          "version": {
+            "description": "Latest version the catalog offers, `null` when the app does not publish one",
+            "type": "string",
+            "example": "2026.11.10",
+            "nullable": true
+          },
+          "documentation_url": {
+            "type": "string",
+            "example": "https://docs.openclaw.ai/",
+            "nullable": true
+          },
+          "kb_url": {
+            "description": "Hostinger knowledge base article",
+            "type": "string",
+            "example": "https://www.hostinger.com/support/openclaw",
+            "nullable": true
+          },
+          "is_recommended": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "type": "object"
+      },
       "ManagedApps.V1.Catalog.CatalogApplicationSummaryResource": {
         "properties": {
           "id": {
@@ -35688,6 +37523,106 @@
             "description": "Latest version the catalog offers, `null` when the app does not publish one",
             "type": "string",
             "example": "2026.11.10",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Catalog.ChannelCollection": {
+        "description": "Array of [`ManagedApps.V1.Catalog.ChannelResource`](#model/managedappsv1catalogchannelresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Catalog.ChannelResource"
+        }
+      },
+      "ManagedApps.V1.Catalog.ChannelResource": {
+        "properties": {
+          "channel": {
+            "description": "Messaging channel the bot connects to. Currently `telegram` or `whatsapp`; more may follow.",
+            "type": "string",
+            "example": "telegram"
+          },
+          "access": {
+            "description": "How you get access to the bot once the channel is connected",
+            "type": "string",
+            "enum": [
+              "pairing_code",
+              "user_id_allowlist",
+              "qr_code"
+            ],
+            "example": "pairing_code"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Catalog.VariableCollection": {
+        "description": "Array of [`ManagedApps.V1.Catalog.VariableResource`](#model/managedappsv1catalogvariableresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Catalog.VariableResource"
+        }
+      },
+      "ManagedApps.V1.Catalog.VariableResource": {
+        "properties": {
+          "name": {
+            "description": ".env variable name",
+            "type": "string",
+            "example": "OPENCLAW_GATEWAY_TOKEN"
+          },
+          "label": {
+            "type": "string",
+            "example": "Access key",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "example": "Key to sign in to the OpenClaw dashboard",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "password",
+              "email",
+              "url",
+              "textarea"
+            ],
+            "example": "password"
+          },
+          "is_input_visible": {
+            "description": "Whether the user is expected to supply this value at setup",
+            "type": "boolean",
+            "example": true
+          },
+          "is_required": {
+            "type": "boolean",
+            "example": true
+          },
+          "role": {
+            "description": "What the variable holds, `null` for a variable without a special role",
+            "type": "string",
+            "enum": [
+              "ai_provider_key",
+              "platform_key",
+              "admin_email",
+              "admin_password",
+              "admin_name",
+              "login_secret"
+            ],
+            "example": "login_secret",
+            "nullable": true
+          },
+          "provider": {
+            "description": "AI provider whose key the variable holds, set only when `role` is `ai_provider_key`.\nCurrently `ai-router`, `openai`, `anthropic`, `xai` or `gemini`; more are added as providers ship.",
+            "type": "string",
+            "example": "openai",
+            "nullable": true
+          },
+          "default": {
+            "description": "Suggested value: generated for this virtual machine, or the catalog default",
+            "type": "string",
+            "example": "q8XvP2mLr0TzK4nWb7YcA1sD9fGh3JkE",
             "nullable": true
           }
         },
@@ -35731,6 +37666,118 @@
             "description": "Data center location continent",
             "type": "string",
             "example": "Europe"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Metrics.MetricsPointCollection": {
+        "description": "Array of [`ManagedApps.V1.Metrics.MetricsPointResource`](#model/managedappsv1metricsmetricspointresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Metrics.MetricsPointResource"
+        }
+      },
+      "ManagedApps.V1.Metrics.MetricsPointResource": {
+        "properties": {
+          "timestamp": {
+            "description": "Start of the interval, Unix timestamp",
+            "type": "integer",
+            "example": 1609452000
+          },
+          "cpu_usage_avg": {
+            "description": "Average CPU usage over the interval, in percent",
+            "type": "number",
+            "format": "float",
+            "example": 12.5,
+            "nullable": true
+          },
+          "cpu_usage_max": {
+            "description": "Peak CPU usage over the interval, in percent",
+            "type": "number",
+            "format": "float",
+            "example": 47.9,
+            "nullable": true
+          },
+          "memory_used_avg": {
+            "description": "Average used memory over the interval, in bytes",
+            "type": "integer",
+            "example": 536870912,
+            "nullable": true
+          },
+          "memory_used_max": {
+            "description": "Peak used memory over the interval, in bytes",
+            "type": "integer",
+            "example": 805306368,
+            "nullable": true
+          },
+          "memory_total": {
+            "description": "Total memory of the virtual machine, in bytes",
+            "type": "integer",
+            "example": 2147483648,
+            "nullable": true
+          },
+          "disk_used_avg": {
+            "description": "Average used disk space over the interval, in bytes",
+            "type": "integer",
+            "example": 10737418240,
+            "nullable": true
+          },
+          "disk_used_max": {
+            "description": "Peak used disk space over the interval, in bytes",
+            "type": "integer",
+            "example": 12884901888,
+            "nullable": true
+          },
+          "bandwidth_in": {
+            "description": "Bytes received over the interval",
+            "type": "integer",
+            "example": 52428800,
+            "nullable": true
+          },
+          "bandwidth_out": {
+            "description": "Bytes sent over the interval",
+            "type": "integer",
+            "example": 10485760,
+            "nullable": true
+          },
+          "bandwidth_month_total": {
+            "description": "Bytes received and sent since the first of the month (UTC) up to this point",
+            "type": "integer",
+            "example": 6442450944
+          },
+          "cpu_limit": {
+            "description": "CPU limit in percent, `null` without a limit",
+            "type": "integer",
+            "example": 50,
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Metrics.MetricsResource": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly",
+              "6months"
+            ],
+            "example": "daily"
+          },
+          "resolution": {
+            "description": "Interval each point covers",
+            "type": "string",
+            "enum": [
+              "10m",
+              "1h",
+              "1d"
+            ],
+            "example": "10m"
+          },
+          "points": {
+            "$ref": "#/components/schemas/ManagedApps.V1.Metrics.MetricsPointCollection"
           }
         },
         "type": "object"
@@ -40173,8 +42220,41 @@
         },
         "x-scalar-ignore": true
       },
+      "Hosting.V1.Response.BackupRequestConflictResponse": {
+        "description": "Conflict response: a backup of the account is already being created. Poll GET /api/hosting/v1/accounts/{username}/backups/requests for the returned `backup_request_id` until it is `completed` or `failed`. When `backup_request_id` is null, wait and list the requests.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "required": [
+                "message",
+                "backup_request_id"
+              ],
+              "properties": {
+                "message": {
+                  "description": "Message of the error",
+                  "type": "string",
+                  "example": "Error message"
+                },
+                "backup_request_id": {
+                  "description": "ID (UUID) of the backup request that is already pending",
+                  "type": "string",
+                  "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57",
+                  "nullable": true
+                },
+                "correlation_id": {
+                  "description": "Request correlation ID",
+                  "type": "string",
+                  "example": "26a91bd9-f8c8-4a83-9df9-83e23d696fe3"
+                }
+              },
+              "type": "object"
+            }
+          }
+        },
+        "x-scalar-ignore": true
+      },
       "Hosting.V1.Response.JobConflictResponse": {
-        "description": "Conflict response: the same operation is already queued or running. Poll GET /api/hosting/v1/jobs/{job_id} with the returned `job_id` until it is `succeeded` or `failed`, then retry the request. When `job_id` is null, wait and retry the request.",
+        "description": "Conflict response: the same operation is already queued or running. Poll `Get job status` with the returned `job_id` until it is `succeeded` or `failed`, then retry the request. When `job_id` is null, wait and retry the request.",
         "content": {
           "application/json": {
             "schema": {
@@ -40638,6 +42718,31 @@
           "example": "123e4567-e89b-12d3-a456-426614174000"
         }
       },
+      "hosting_backup_restore_types": {
+        "name": "types",
+        "in": "query",
+        "description": "Filter by restore type, e.g. files,databases. Accepts a comma-separated list. When omitted, restores of every type are listed.",
+        "required": false,
+        "style": "form",
+        "explode": false,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "files",
+              "databases",
+              "websites",
+              "wordpress"
+            ]
+          },
+          "example": [
+            "files",
+            "databases"
+          ],
+          "nullable": true
+        }
+      },
       "build_uuid_path": {
         "name": "uuid",
         "in": "path",
@@ -40869,6 +42974,82 @@
           "type": "integer",
           "example": 123,
           "nullable": false
+        }
+      },
+      "service_notice_is_in_effect": {
+        "name": "is_in_effect",
+        "in": "query",
+        "description": "When true, returns only the notices that apply right now. When false, only the others. When omitted, all.",
+        "required": false,
+        "schema": {
+          "type": "boolean",
+          "example": true,
+          "nullable": true
+        }
+      },
+      "service_notice_order_ids": {
+        "name": "order_ids",
+        "in": "query",
+        "description": "Only notices of these orders",
+        "required": false,
+        "style": "form",
+        "explode": false,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "example": [
+            12345,
+            67890
+          ],
+          "nullable": true
+        }
+      },
+      "service_notice_types": {
+        "name": "types",
+        "in": "query",
+        "description": "Only notices of these types",
+        "required": false,
+        "style": "form",
+        "explode": false,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "recaptcha",
+              "temporary_block",
+              "ip_drop",
+              "suspension",
+              "database_restriction"
+            ]
+          },
+          "example": [
+            "suspension",
+            "ip_drop"
+          ],
+          "nullable": true
+        }
+      },
+      "service_notice_website_domains": {
+        "name": "website_domains",
+        "in": "query",
+        "description": "Only what affects these websites: the notices on them and every notice of their plans (whole\nplan, account, server IP and database ones). Exact domains, a leading www. is ignored. At most 10.",
+        "required": false,
+        "style": "form",
+        "explode": false,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "maxItems": 10,
+          "example": [
+            "example.com"
+          ],
+          "nullable": true
         }
       },
       "subdomain_path": {
@@ -41281,6 +43462,54 @@
           ],
           "example": "active",
           "nullable": true
+        }
+      },
+      "managed_apps_action_id": {
+        "name": "actionId",
+        "in": "path",
+        "description": "Action ID",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 1831
+        }
+      },
+      "managed_apps_catalog_application_id": {
+        "name": "catalogApplicationId",
+        "in": "path",
+        "description": "Catalog app ID",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 6
+        }
+      },
+      "managed_apps_metrics_period": {
+        "name": "period",
+        "in": "query",
+        "description": "Trailing time range: `daily` (last 24 hours, 10-minute points), `weekly` (last 7 days, 1-hour points),\n`monthly` (last 30 days, 1-hour points) or `6months` (last 180 days, 1-day points)",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "6months"
+          ],
+          "example": "daily"
+        }
+      },
+      "managed_apps_project_name": {
+        "name": "projectName",
+        "in": "path",
+        "description": "Docker Compose project name of the installed app",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "maxLength": 63,
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+          "example": "openclaw-x7k2"
         }
       },
       "managed_apps_virtual_machine_id": {
@@ -41900,6 +44129,12 @@
       "name": "Hosting"
     },
     {
+      "name": "Hosting: Backups",
+      "description": "Hosting: Backups",
+      "x-displayName": "Backups",
+      "x-parent": "Hosting"
+    },
+    {
       "name": "Hosting: Cache",
       "description": "Hosting: Cache",
       "x-displayName": "Cache",
@@ -41987,6 +44222,12 @@
       "name": "Hosting: Redirects",
       "description": "Manage redirects for hosted websites. This category includes\nendpoints for listing, creating, and deleting redirects.",
       "x-displayName": "Redirects",
+      "x-parent": "Hosting"
+    },
+    {
+      "name": "Hosting: Service Notices",
+      "description": "Restrictions and suspensions on Web and Cloud hosting plans. This\ncategory lists visitor checks, temporary blocks, server IP drops,\ndatabase restrictions and suspensions, in effect or already ended.",
+      "x-displayName": "Service Notices",
       "x-parent": "Hosting"
     },
     {
@@ -42138,6 +44379,15 @@
       "description": "WordPress: AI Content",
       "x-displayName": "AI Content",
       "x-parent": "WordPress"
+    },
+    {
+      "name": "Horizons"
+    },
+    {
+      "name": "Horizons: Websites",
+      "description": "Create and access Hostinger AI Builder websites. This category\nincludes endpoints for creating new AI-generated websites from\na text prompt and retrieving links to edit existing websites\nin the Hostinger AI Builder interface.",
+      "x-displayName": "Websites",
+      "x-parent": "Horizons"
     },
     {
       "name": "Reach"
@@ -42326,6 +44576,24 @@
       "x-parent": "Managed Apps"
     },
     {
+      "name": "Managed Apps: Applications",
+      "description": "View, start, stop and restart the apps installed on a Managed apps\nvirtual machine, and read each app's docker-compose.yaml and .env.",
+      "x-displayName": "Applications",
+      "x-parent": "Managed Apps"
+    },
+    {
+      "name": "Managed Apps: Catalog",
+      "description": "Browse the apps a Managed apps virtual machine can run, with the\nmessaging channels each app connects to and the variables its\n.env takes.",
+      "x-displayName": "Catalog",
+      "x-parent": "Managed Apps"
+    },
+    {
+      "name": "Managed Apps: Actions",
+      "description": "Follow what happened on a Managed apps virtual machine: setup,\nstart, restart, app deploys and changes, snapshots and others,\neach with its state.",
+      "x-displayName": "Actions",
+      "x-parent": "Managed Apps"
+    },
+    {
       "name": "Ecommerce"
     },
     {
@@ -42450,6 +44718,7 @@
     {
       "name": "Hosting",
       "tags": [
+        "Hosting: Backups",
         "Hosting: Cache",
         "Hosting: CDN",
         "Hosting: Cron Jobs",
@@ -42465,6 +44734,7 @@
         "Hosting: PHP",
         "Hosting: PocketBase",
         "Hosting: Redirects",
+        "Hosting: Service Notices",
         "Hosting: SSL",
         "Hosting: Websites"
       ]
@@ -42499,6 +44769,12 @@
         "WordPress: Login",
         "WordPress: AI Tools",
         "WordPress: AI Content"
+      ]
+    },
+    {
+      "name": "Horizons",
+      "tags": [
+        "Horizons: Websites"
       ]
     },
     {
@@ -42547,7 +44823,10 @@
       "name": "Managed Apps",
       "tags": [
         "Managed Apps: Data centers",
-        "Managed Apps: Virtual machines"
+        "Managed Apps: Virtual machines",
+        "Managed Apps: Applications",
+        "Managed Apps: Catalog",
+        "Managed Apps: Actions"
       ]
     },
     {
