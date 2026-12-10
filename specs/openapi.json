@@ -8,7 +8,7 @@
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "6.12.1",
+    "version": "6.25.3",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -39,6 +39,407 @@
     }
   ],
   "paths": {
+    "/api/ai-router/v1/budget": {
+      "get": {
+        "tags": [
+          "AI Router: Budget"
+        ],
+        "summary": "Get AI Router account budget",
+        "description": "Retrieve the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all\nAPI keys together, on top of each key's own caps.\n\nReturns 404 until the account has created its first API key.\n\nUse this endpoint to check how much the account can spend through the AI Router.",
+        "operationId": "ai-router_getAIRouterAccountBudgetV1",
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Budget.BudgetResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AI Router: Budget"
+        ],
+        "summary": "Set AI Router account budget",
+        "description": "Set the account-wide daily and monthly spend caps in credits (1 credit = $0.01). They apply to all API\nkeys together, on top of each key's own caps.\n\nSend both fields every time: this replaces both caps. Send `0` or `null` to make a cap unlimited.\nThe daily cap must not exceed the monthly cap.\n\nReturns 404 until the account has created its first API key.\n\nUse this endpoint to cap what the whole account can spend through the AI Router.",
+        "operationId": "ai-router_setAIRouterAccountBudgetV1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIRouter.V1.Budget.UpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Budget.BudgetResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/ai-router/v1/keys/{keyId}": {
+      "delete": {
+        "tags": [
+          "AI Router: API keys"
+        ],
+        "summary": "Delete AI Router API key",
+        "description": "Delete a specified AI Router API key.\n\nThe key stops working immediately: every request made with it is rejected from then on. This cannot\nbe undone, and a deleted key cannot be restored. Create a new key if you need access again.\n\nUse this endpoint to revoke a key that is no longer needed or may have leaked.",
+        "operationId": "ai-router_deleteAIRouterAPIKeyV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/keyId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "AI Router: API keys"
+        ],
+        "summary": "Set AI Router API key limits",
+        "description": "Set the limits of a specified AI Router API key: its daily and monthly spend caps in credits\n(1 credit = $0.01), blocked models, expiry date, whether it is the default key and whether unsupported\nrequest parameters are stripped.\n\nOnly the fields you send are changed. Send `null` to clear a cap, the blocked models or the expiry.\nA key's name cannot be changed.\n\nUse this endpoint to cap spending or restrict models on an existing key.",
+        "operationId": "ai-router_setAIRouterAPIKeyLimitsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/keyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIRouter.V1.Key.UpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Key.KeyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/ai-router/v1/keys": {
+      "get": {
+        "tags": [
+          "AI Router: API keys"
+        ],
+        "summary": "Get AI Router API keys",
+        "description": "Retrieve all AI Router API keys of your account, newest first, with their spend caps, blocked models\nand expiry. Plaintext keys are never included; each key shows a masked version for display.\n\nUse this endpoint to review the keys that can call the AI Router and the limits set on each.",
+        "operationId": "ai-router_getAIRouterAPIKeysV1",
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Key.KeyCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AI Router: API keys"
+        ],
+        "summary": "Create AI Router API key",
+        "description": "Create a new AI Router API key, optionally with daily and monthly spend caps in credits\n(1 credit = $0.01), blocked models and an expiry date.\n\nThe response contains the plaintext key in `api_key`. Store it securely: pass it as a Bearer token in\nthe `Authorization` header of your AI Router requests. The first key of an account becomes its\ndefault key. An account can have up to 256 keys.\n\nUse this endpoint to give an application or teammate its own key to the AI Router.",
+        "operationId": "ai-router_createAIRouterAPIKeyV1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIRouter.V1.Key.StoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Key.KeySecretResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/ai-router/v1/keys/{keyId}/reveal": {
+      "get": {
+        "tags": [
+          "AI Router: API keys"
+        ],
+        "summary": "Reveal AI Router API key",
+        "description": "Retrieve the plaintext value of a specified AI Router API key in `api_key`.\n\nReturns 404 when the key does not exist or its plaintext value is not stored. A key without a stored\nplaintext value has `masked_api_key` set to `null` in the key list; rotate it to get a new plaintext value.\n\nUse this endpoint to copy an existing key into another application or integration.",
+        "operationId": "ai-router_revealAIRouterAPIKeyV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/keyId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Key.KeySecretResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/ai-router/v1/keys/{keyId}/rotate": {
+      "post": {
+        "tags": [
+          "AI Router: API keys"
+        ],
+        "summary": "Rotate AI Router API key",
+        "description": "Generate a new plaintext value for a specified AI Router API key, keeping its name, limits and ID.\n\nThe current key stops working immediately: every request made with it is rejected from then on. This\ncannot be undone, and the old key cannot be restored. The response contains the new plaintext key in\n`api_key`; update every application that used the old key.\n\nUse this endpoint to replace a key that may have leaked.",
+        "operationId": "ai-router_rotateAIRouterAPIKeyV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/keyId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Key.KeySecretResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/ai-router/v1/models": {
+      "get": {
+        "tags": [
+          "AI Router: Models"
+        ],
+        "summary": "Get AI Router models",
+        "description": "Retrieve the models available through the AI Router, with their context size, token limits, supported\nendpoints and parameters, and per-token prices in credits (1 credit = $0.01).\n\nUse this endpoint to pick a model code to call, or to list in an API key's `blocked_models`.",
+        "operationId": "ai-router_getAIRouterModelsV1",
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Model.ModelCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/ai-router/v1/usage/keys/{keyId}": {
+      "get": {
+        "tags": [
+          "AI Router: Usage"
+        ],
+        "summary": "Get AI Router API key usage",
+        "description": "Retrieve AI Router usage of a specified API key over a trailing period: requests, errors, token counts,\naverage latency and credits charged (1 credit = $0.01). The response holds totals for the period and\nhourly or daily buckets, each broken down per model.\n\nUse this endpoint to see what a single application or teammate spends through its key.",
+        "operationId": "ai-router_getAIRouterAPIKeyUsageV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/keyId"
+          },
+          {
+            "$ref": "#/components/parameters/ai_router_usage_period"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageStatsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/ai-router/v1/usage": {
+      "get": {
+        "tags": [
+          "AI Router: Usage"
+        ],
+        "summary": "Get AI Router account usage",
+        "description": "Retrieve AI Router usage of your whole account over a trailing period: requests, errors, token counts,\naverage latency and credits charged (1 credit = $0.01). The response holds totals for the period and\nhourly or daily buckets, each broken down per model.\n\nUse this endpoint to track spending and traffic across all of your API keys.",
+        "operationId": "ai-router_getAIRouterAccountUsageV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ai_router_usage_period"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageStatsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/agency-hosting/v1/orders/{order_id}/datacenters": {
       "get": {
         "tags": [
@@ -6853,6 +7254,54 @@
         }
       }
     },
+    "/api/horizons/v1/websites/{websiteId}/backups": {
+      "get": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "List website backups",
+        "description": "List the daily backups of a published Hostinger AI Builder website, newest first.\\n\nUse this tool when the user asks to download an earlier version of their website's project, such as\nyesterday's. Pass the chosen backup's `id` as `backup_id`, with `version` `live`, to the\n`Start website download` tool.\\n\nOnly the website owner can list them. An error message carries a code, as in `[Horizons:backup_busy] ...`:\n`live_download_unavailable` means the website was never published or uses Supabase, so it has no backups to\ndownload; `backup_busy` means retry in a few minutes.",
+        "operationId": "horizons_listWebsiteBackupsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_id_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteBackupCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/horizons/v1/websites/{websiteId}/publish": {
       "post": {
         "tags": [
@@ -6932,6 +7381,48 @@
         }
       }
     },
+    "/api/horizons/v1/websites/{websiteId}/downloads/current": {
+      "get": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "Get website download",
+        "description": "Get the latest project download of a Hostinger AI Builder website started in the last 7 days, whether with the\n`Start website download` tool or from the Hostinger AI Builder editor. `download` is null when there is none.\nCheck its `version` and `backup_id` before giving its link to the user.\\n\nPoll it every 30 seconds or so while `status` is `preparing`.\nWhen `status` is `ready`, give the user the `url` and tell them it needs no login, holds the website's code,\nsecrets and data, and stops working at `expires_at`. Never post the link anywhere public or share it with\nanyone but the user. A coding agent may also download the archive itself to run the project locally.\nWhen `status` is `failed`, tell the user; with `error_code` `backup_busy`, starting the download again in a\nfew minutes may work.\\n\n`next_live_download_at` says when a new Live download can be started, or is null when it can start now.",
+        "operationId": "horizons_getWebsiteDownloadV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_id_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.CurrentWebsiteDownloadResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/horizons/v1/websites/{websiteId}/tasks/{taskId}": {
       "get": {
         "tags": [
@@ -6961,6 +7452,64 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/horizons/v1/websites/{websiteId}/downloads": {
+      "post": {
+        "tags": [
+          "Horizons: Websites"
+        ],
+        "summary": "Start website download",
+        "description": "Start preparing a download of a Hostinger AI Builder website's project: its source code, its `.env` secrets\nand its database data, in one `.tar.gz` archive.\\n\nUse this tool when the user asks to download or export their website's code or project, or to run it locally.\\n\nSet `version` to `live` for the published website, or to `test` for the preview in Hostinger AI Builder.\nDownloading `test` stops the preview for a few minutes while it is backed up: tell the user.\nTo download one of the website's daily backups instead, set `version` to `live` and `backup_id` to an `id`\nfrom the `List website backups` tool.\\n\nBefore starting one, check the `Get website download` tool: a `ready` download of the same version and backup\nwhose `expires_at` has not passed can be given to the user instead.\\n\nThis tool returns right away with `status` `preparing`. Poll the `Get website download` tool every 30 seconds\nor so until `status` is `ready` or `failed`.\\n\nOnly the website owner can download it. When the download cannot start, the error message carries a code, as\nin `[Horizons:backup_busy] ...`: `action_in_progress` means another download, build or publish of the website\nis running, so retry once it ends; `backup_busy` means retry in a few minutes; `live_download_unavailable`\nmeans the website was never published or uses Supabase, so it has no Live download;\n`project_download_snapshot_not_found` means the backup no longer exists, so list the backups again;\n`project_download_rate_limited` means a Live download of the website became ready in the last hour:\n`next_live_download_at` from the `Get website download` tool says when the next one can start, and daily\nbackups can still be downloaded.",
+        "operationId": "horizons_startWebsiteDownloadV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_id_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Horizons.V1.Websites.StartWebsiteDownloadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteDownloadResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
           },
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -8679,6 +9228,62 @@
         }
       }
     },
+    "/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments": {
+      "get": {
+        "tags": [
+          "Hosting: Git"
+        ],
+        "summary": "List Git auto-deployments",
+        "description": "Lists the Git auto-deployments of the website, newest first. Saving the auto-deployment\nsettings with `is_enabled` true starts one, and so does every push to the configured branch.\nA deployment is listed once it starts, which can take a few minutes.\n\n`state` is `deploying`, then `completed` or `failed` with `error_message`;\n`Get Git auto-deployment logs` returns its log. Match a push by `details.commit.hash`. A\ndeployment started by saving the settings has no commit: match it by `created_at`.\n\nNode.js websites, including headless ones with build settings, and Website Builder websites\nget no auto-deployments. On Node.js a push starts a build instead: see `List NodeJS builds`.",
+        "operationId": "hosting_listGitAutoDeploymentsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          },
+          {
+            "$ref": "#/components/parameters/git_auto_deployment_states"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Hosting.V1.Git.GitAutoDeploymentCollection"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/settings": {
       "get": {
         "tags": [
@@ -8719,7 +9324,7 @@
           "Hosting: Git"
         ],
         "summary": "Update Git auto-deployment settings",
-        "description": "Creates or replaces the Git auto-deployment settings of the website: repository, branch, the\ndirectory under the document root to deploy into, and `is_enabled`. Send the full set;\n`is_enabled` defaults to true and `directory` to the document root. `installation_uuid` must\nbe an installation from `List Git installations` that belongs to the same customer as the\nwebsite.\n\nFor PHP and static websites, saving with `is_enabled` true deploys the branch right away and\nevery later push to that branch deploys again. For Node.js and Website Builder websites saving\ndoes not clone anything. On a Node.js website start the first deploy with\n`Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build\nsettings stored for the website.",
+        "description": "Creates or replaces the Git auto-deployment settings of the website: repository, branch, the\ndirectory under the document root to deploy into, and `is_enabled`. Send the full set;\n`is_enabled` defaults to true and `directory` to the document root. `installation_uuid` must\nbe an installation from `List Git installations` that belongs to the same customer as the\nwebsite.\n\nFor PHP and static websites, saving with `is_enabled` true deploys the branch right away and\nevery later push to that branch deploys again. Follow each deployment with\n`List Git auto-deployments`. For Node.js and Website Builder websites saving does not clone\nanything. On a Node.js website start the first deploy with\n`Start Node.js build` using `source_type` `git`; pushes then trigger new builds with the build\nsettings stored for the website.",
         "operationId": "hosting_updateGitAutoDeploymentSettingsV1",
         "parameters": [
           {
@@ -8789,6 +9394,51 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/{uuid}/logs": {
+      "get": {
+        "tags": [
+          "Hosting: Git"
+        ],
+        "summary": "Get Git auto-deployment logs",
+        "description": "Returns the log of a Git auto-deployment from `List Git auto-deployments`. Read it when a\ndeployment failed to see which step broke. `logs` is null when no log is available for the\ndeployment.\n\nReturns 404 when the deployment does not belong to the website. Limited to 30 calls per minute\n(429 above that). To wait for a deployment, poll\n`List Git auto-deployments` and read the log once `state` is `failed`.",
+        "operationId": "hosting_getGitAutoDeploymentLogsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "$ref": "#/components/parameters/git_auto_deployment_uuid_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Git.GitAutoDeploymentLogsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
           },
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -11112,7 +11762,7 @@
           "Hosting: Websites"
         ],
         "summary": "Delete website",
-        "description": "This endpoint permanently removes a website and all of its data. This action\ncannot be undone. Before calling it, make sure the user understands the\nconsequences and explicitly confirms that they want to proceed.\n\nAll website files, databases and related configuration will be removed.\nThe hosting plan itself is kept, so a new website can be created on it afterwards.\n\nSupported websites: main and addon domain websites on web hosting plans, and\nWebsite Builder websites. Parked domains and subdomains cannot be deleted with\nthis endpoint. The domain must be the exact website domain, not a preview\ndomain or an alias.\n\nReturns 404 when the domain does not exist or does not belong to the\nauthenticated client.\n\nWebsite removal is processed asynchronously and can take a few minutes to\ncomplete. The response returns before the removal finishes.",
+        "description": "This endpoint permanently removes a website and all of its data. This action\ncannot be undone. Before calling it, make sure the user understands the\nconsequences and explicitly confirms that they want to proceed.\n\nAll website files, databases and related configuration will be removed.\nThe hosting plan itself is kept, so a new website can be created on it afterwards.\n\nSupported websites: main and addon domain websites on web hosting plans,\nWebsite Builder websites, and Hostinger Horizons websites and other applications\nhosted on the application platform (`u4s`). Parked domains and subdomains cannot\nbe deleted with this endpoint, and Agency Plan websites are deleted with the\nAgency Plan delete website endpoint. The domain must be the exact website domain,\nnot a preview domain or an alias. For `u4s` applications any of the application's\ndomains is accepted, and the whole application is deleted with all of its domains.\n\nReturns 404 when the domain does not exist or does not belong to the\nauthenticated client. Returns 409 while the website is still being set up,\nor while its domain is being changed; retry after the `Retry-After` header.\nReturns 403 for a suspended application.\n\nWebsite removal is processed asynchronously and can take a few minutes to\ncomplete. The response returns before the removal finishes.",
         "operationId": "hosting_deleteWebsiteV1",
         "parameters": [
           {
@@ -11132,6 +11782,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
@@ -13296,6 +13949,177 @@
         "x-scalar-stability": "experimental"
       }
     },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/containers": {
+      "get": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Get application containers",
+        "description": "Read the state of every container of an installed app, such as `redis` restarting or the app `unhealthy`.\nThe main service decides whether the app is ready; other services never fail an app action.\nThe virtual machine must be running.\n\nUse this endpoint to find which service keeps an app from working.",
+        "operationId": "managed-apps_getApplicationContainersV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Application.ContainerCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}": {
+      "get": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Get application settings",
+        "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back hidden. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
+        "operationId": "managed-apps_getApplicationSettingsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationSettingsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      },
+      "delete": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Delete application",
+        "description": "Remove an installed app from its virtual machine with its containers, data volumes and project files,\nthe .env included. The data cannot be restored.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`;\nthe app is then gone from the installed apps.",
+        "operationId": "managed-apps_deleteApplicationV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}/deploy": {
+      "post": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Deploy application",
+        "description": "Deploy a catalog app on a Managed apps virtual machine that has no app,\nor redeploy the installed app with a new .env.\nA virtual machine runs one app, so do not deploy a different app next to the installed one:\nto switch apps, change the virtual machine's app instead.\nA redeploy keeps the docker-compose.yaml on the virtual machine. Settings the catalog generates\nget a new value when left out, so send the full current .env on a redeploy. A hidden secret line sent\nback exactly as Get application settings returned it keeps its current value on a redeploy and is\nrefused on a new install.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_deployApplicationV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_catalog_application_id"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.Application.DeployRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
     "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications": {
       "get": {
         "tags": [
@@ -13316,6 +14140,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/logs": {
+      "get": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Get application logs",
+        "description": "Read the last 300 log lines of every container of an installed app, grouped by container and oldest first.\nWhen the logs are too large, a container keeps only its most recent lines behind a truncation notice;\nwhen Docker could not read them, an `[error]` item says why.\nThe virtual machine must be running.\n\nUse this endpoint to find out why an app does not start or misbehaves.",
+        "operationId": "managed-apps_getApplicationLogsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Application.LogCollection"
                 }
               }
             }
@@ -13373,29 +14237,42 @@
         "x-scalar-stability": "experimental"
       }
     },
-    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}": {
-      "get": {
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/actions/{applicationAction}": {
+      "post": {
         "tags": [
           "Managed Apps: Applications"
         ],
-        "summary": "Get application settings",
-        "description": "Read an installed app's docker-compose.yaml and current .env from its virtual machine.\nOnly non-empty .env values whose key name contains TOKEN, KEY, SECRET or PASSWORD (in any letter case)\ncome back as `__REDACTED__`. All other .env values and the whole docker-compose.yaml are returned as stored.\nThe virtual machine must be running.\n\nUse this endpoint to review an app's configuration before changing it.",
-        "operationId": "managed-apps_getApplicationSettingsV1",
+        "summary": "Run application action",
+        "description": "Run one action inside an installed app and get the app's answer, within about 45 seconds.\n\n- OpenClaw: `gateway.status`, `gateway.restart`, `channels.{telegram|whatsapp}.status`,\n  `channels.{telegram|whatsapp}.settings.get`, `channels.{telegram|whatsapp}.settings.update`,\n  `channels.{telegram|whatsapp}.disconnect`, `channels.telegram.pairing.list`,\n  `channels.telegram.pairing.approve` (`params.code`) and `channels.whatsapp.pairing.{start|poll|cancel}`.\n- Hermes: `gateway.status` and `channels.telegram.{status|settings.get|settings.update|disconnect}`.\n- OpenClaw and Hermes: `models.auth.openai.{start|status|cancel|logout}`, the ChatGPT sign-in.\n- n8n: `gateway.status` and `owner.reset` (`params.email`, `params.password`: the owner's new sign-in;\n  the app is redeployed with it).\n- Paperclip: `gateway.status`.\n\n`gateway.status` answers `offline` instead of an error when the virtual machine or the app is not running;\nother actions need a running virtual machine. A change waits up to 5 seconds for another change to the\nsame app to finish.",
+        "operationId": "managed-apps_runApplicationActionV1",
         "parameters": [
           {
             "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
           },
           {
             "$ref": "#/components/parameters/managed_apps_project_name"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_application_action"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.Application.RunActionRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Success response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ManagedApps.V1.Application.ApplicationSettingsResource"
+                  "$ref": "#/components/schemas/ManagedApps.V1.Application.ActionResultResource"
                 }
               }
             }
@@ -13405,6 +14282,62 @@
           },
           "404": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/deploy": {
+      "post": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Save application settings",
+        "description": "Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.\nRead both with Get application settings first and send each file whole, with hidden secret lines\nexactly as returned.\nThe virtual machine must be running.\n\nAll containers are recreated, so the app is down for a few seconds; data volumes keep their data.\nFollow the returned action ID until it reaches `success` or `error`: on `error` the files are\nsaved but the deploy failed, and the app's logs say why.",
+        "operationId": "managed-apps_saveApplicationSettingsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.Application.SaveSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
           },
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -13461,6 +14394,46 @@
         "summary": "Stop application",
         "description": "Stop an installed app's containers on its virtual machine. Files, the .env and data volumes are kept,\nand a stopped app stays stopped when the virtual machine restarts.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
         "operationId": "managed-apps_stopApplicationV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_project_name"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/update": {
+      "post": {
+        "tags": [
+          "Managed Apps: Applications"
+        ],
+        "summary": "Update application",
+        "description": "Pull the latest images of an installed app and recreate its containers. Settings are not changed,\nand services pinned to an image tag keep that tag.\nThe virtual machine must be running.\n\nFollow the returned action ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_updateApplicationV1",
         "parameters": [
           {
             "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -13599,6 +14572,726 @@
         "x-scalar-stability": "experimental"
       }
     },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}": {
+      "put": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "Rename firewall",
+        "description": "Rename a firewall of a Managed apps virtual machine.",
+        "operationId": "managed-apps_renameFirewallV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_firewall_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.Firewall.StoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      },
+      "delete": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "Remove firewall",
+        "description": "Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls\nleft. **The firewall and its rules cannot be restored.** With no enabled firewall left, all inbound traffic is\nallowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_removeFirewallV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_firewall_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/disable": {
+      "post": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "Disable firewall",
+        "description": "Disable a firewall of a Managed apps virtual machine, keeping its rules. With every firewall disabled, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_disableFirewallV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_firewall_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/enable": {
+      "post": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "Enable firewall",
+        "description": "Enable a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_enableFirewallV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_firewall_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls": {
+      "get": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "List firewalls",
+        "description": "Retrieve the firewalls of a Managed apps virtual machine with their rules.\n\nWhile any firewall is enabled, inbound traffic that no rule of an enabled firewall allows is dropped: both\ndirect connections to the virtual machine and its web address.",
+        "operationId": "managed-apps_listFirewallsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      },
+      "post": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "Create firewall",
+        "description": "Create a firewall on a Managed apps virtual machine. The firewall starts disabled and without rules. A virtual\nmachine can have one firewall.",
+        "operationId": "managed-apps_createFirewallV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.Firewall.StoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules/{ruleId}": {
+      "put": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "Edit firewall rule",
+        "description": "Replace a rule of a firewall of a Managed apps virtual machine. On an enabled firewall the change is not\napplied until you sync the firewalls.\n\nReturns the firewall with its rules.",
+        "operationId": "managed-apps_editFirewallRuleV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_firewall_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_firewall_rule_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.Firewall.Rule.StoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      },
+      "delete": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "Remove firewall rule",
+        "description": "Delete a rule of a firewall of a Managed apps virtual machine. **The rule cannot be restored.** On an enabled\nfirewall the change is not applied until you sync the firewalls.\n\nReturns the firewall with its rules.",
+        "operationId": "managed-apps_removeFirewallRuleV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_firewall_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_firewall_rule_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules": {
+      "post": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "Add firewall rule",
+        "description": "Add an allow rule to a firewall of a Managed apps virtual machine, up to 100 rules. On an enabled firewall the\nrule is not applied until you sync the firewalls.\n\nReturns the firewall with its rules.",
+        "operationId": "managed-apps_addFirewallRuleV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_firewall_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.Firewall.Rule.StoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/sync": {
+      "post": {
+        "tags": [
+          "Managed Apps: Firewalls"
+        ],
+        "summary": "Sync firewalls",
+        "description": "Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a\nfirewall not synced. The virtual machine must be running or stopped.\n\nReturns the sync action. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_syncFirewallsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot": {
+      "get": {
+        "tags": [
+          "Managed Apps: Snapshots"
+        ],
+        "summary": "Get virtual machine snapshot",
+        "description": "Retrieve the snapshot of a Managed apps virtual machine. A virtual machine keeps one snapshot at most, for one\nday after it is taken.\n\nReturns 404 when the virtual machine has no snapshot.",
+        "operationId": "managed-apps_getVirtualMachineSnapshotV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Snapshot.SnapshotResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      },
+      "post": {
+        "tags": [
+          "Managed Apps: Snapshots"
+        ],
+        "summary": "Take virtual machine snapshot",
+        "description": "Take a snapshot of the disk of a Managed apps virtual machine, to restore it to this point later. The\nsnapshot is kept for one day.\n\n**Taking a snapshot replaces the existing one**, which cannot be restored afterwards.\n\nReturns the snapshot action. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_takeVirtualMachineSnapshotV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      },
+      "delete": {
+        "tags": [
+          "Managed Apps: Snapshots"
+        ],
+        "summary": "Delete virtual machine snapshot",
+        "description": "Delete the snapshot of a Managed apps virtual machine. A deleted snapshot cannot be restored.\n\nReturns the delete action. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_deleteVirtualMachineSnapshotV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot/restore": {
+      "post": {
+        "tags": [
+          "Managed Apps: Snapshots"
+        ],
+        "summary": "Restore virtual machine snapshot",
+        "description": "Restore the disk of a Managed apps virtual machine to its snapshot. **Every change made on the virtual\nmachine since the snapshot was taken is lost** and cannot be recovered. The virtual machine restarts; the\nsnapshot is kept.\n\nReturns the restore action. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_restoreVirtualMachineSnapshotV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/ssh-keys": {
+      "get": {
+        "tags": [
+          "Managed Apps: SSH keys"
+        ],
+        "summary": "List SSH keys on virtual machine",
+        "description": "Retrieve the SSH public keys that can log in as `root` on a Managed apps virtual machine, read from the virtual\nmachine itself. Keys added by hand inside the virtual machine are listed too. The virtual machine must be\nrunning.",
+        "operationId": "managed-apps_listSSHKeysOnVirtualMachineV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.SshKey.SshKeyCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      },
+      "post": {
+        "tags": [
+          "Managed Apps: SSH keys"
+        ],
+        "summary": "Add SSH keys to virtual machine",
+        "description": "Add SSH public keys to the `root` user of a Managed apps virtual machine, so their owners can log in with\n`ssh root@<IP address>`. Adding a key grants root access, right away. Adding a key that is already there\nreplaces its comment. If any key is invalid, nothing is added. RSA and DSA keys are refused. The virtual\nmachine must be running.\n\nReturns every SSH key on the virtual machine after the change.",
+        "operationId": "managed-apps_addSSHKeysToVirtualMachineV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.SshKey.StoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.SshKey.SshKeyCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      },
+      "delete": {
+        "tags": [
+          "Managed Apps: SSH keys"
+        ],
+        "summary": "Remove SSH keys from virtual machine",
+        "description": "Remove SSH public keys from the `root` user of a Managed apps virtual machine, so they can no longer log in. The\nchange is immediate and cannot be undone; add the key again to restore access. Removing a key that is not there\nchanges nothing. The virtual machine must be running.\n\nReturns every SSH key left on the virtual machine.",
+        "operationId": "managed-apps_removeSSHKeysFromVirtualMachineV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.SshKey.DestroyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.SshKey.SshKeyCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
     "/api/managed-apps/v1/virtual-machines/{virtualMachineId}": {
       "get": {
         "tags": [
@@ -13700,6 +15393,230 @@
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/recreate": {
+      "post": {
+        "tags": [
+          "Managed Apps: Virtual machines"
+        ],
+        "summary": "Change virtual machine application",
+        "description": "Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the\ncatalog app and the app is deployed. The IP addresses and the domain stay; every file, app and the\nsnapshot on the virtual machine are removed and cannot be restored. Also works for the app it already runs.\n\nReturns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
+        "operationId": "managed-apps_changeVirtualMachineApplicationV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.RecreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/restart": {
+      "post": {
+        "tags": [
+          "Managed Apps: Virtual machines"
+        ],
+        "summary": "Reboot virtual machine",
+        "description": "Restart a Managed apps virtual machine. This is a hard restart: the apps on it are not shut down first,\nso work they have not saved is lost. A stopped virtual machine is started.\n\nReturns the restart action. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_rebootVirtualMachineV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/root-password": {
+      "put": {
+        "tags": [
+          "Managed Apps: Virtual machines"
+        ],
+        "summary": "Set virtual machine root password",
+        "description": "Set the password of the `root` user on a Managed apps virtual machine. The virtual machine must be running.\nA password that does not meet the rules, or that appears in known data leaks, is refused before anything\nchanges.\n\nReturns the action that sets the password. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_setVirtualMachineRootPasswordV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.RootPasswordUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup": {
+      "post": {
+        "tags": [
+          "Managed Apps: Virtual machines"
+        ],
+        "summary": "Setup virtual machine",
+        "description": "Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.\nThe virtual machine is created first and the app is deployed once it is running; settings the catalog\ngenerates are filled in, and the time zone comes from the data center.\n\nReturns the create action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
+        "operationId": "managed-apps_setupVirtualMachineV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.SetupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/start": {
+      "post": {
+        "tags": [
+          "Managed Apps: Virtual machines"
+        ],
+        "summary": "Power on virtual machine",
+        "description": "Start a stopped Managed apps virtual machine. Its apps start with it.\n\nReturns the start action. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_powerOnVirtualMachineV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
           },
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -15693,7 +17610,7 @@
           "Reach: Forms"
         ],
         "summary": "List forms",
-        "description": "Get a paginated list of the signup forms in a profile.\n\nEach form carries a reference to the template that renders it. Get the form details for a\ndirectly usable template URL and for the tags the form puts on the contacts it captures.",
+        "description": "Get a paginated list of the signup forms in a profile.\n\nEach form carries a reference to the template that renders it. Get the form details for a\ndirectly usable template URL and for the tags the form puts on the contacts it captures.\n\nInline forms are listed by default. Set `type` to `popup` to list popups instead, with each\npopup's `variant` and the `websites` it shows on.",
         "operationId": "reach_listFormsV1",
         "parameters": [
           {
@@ -15716,6 +17633,20 @@
                 "active",
                 "paused",
                 "draft"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Return only forms of this type. Defaults to `form`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "form",
+              "enum": [
+                "form",
+                "popup"
               ]
             }
           }
@@ -21878,6 +23809,136 @@
         },
         "type": "object"
       },
+      "AIRouter.V1.Budget.UpdateRequest": {
+        "required": [
+          "budget_daily",
+          "budget_monthly"
+        ],
+        "properties": {
+          "budget_daily": {
+            "description": "Account-wide daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1",
+            "type": "number",
+            "example": 1050,
+            "nullable": true
+          },
+          "budget_monthly": {
+            "description": "Account-wide monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1. Must not be below `budget_daily`",
+            "type": "number",
+            "example": 10000,
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Key.StoreRequest": {
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "description": "API key name",
+            "type": "string",
+            "maxLength": 255,
+            "example": "Production"
+          },
+          "budget_daily": {
+            "description": "Daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1",
+            "type": "number",
+            "example": 1050,
+            "nullable": true
+          },
+          "budget_monthly": {
+            "description": "Monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1",
+            "type": "number",
+            "example": 10000,
+            "nullable": true
+          },
+          "blocked_models": {
+            "description": "Model codes this key cannot call, from the AI Router model catalog",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "gpt-4o"
+            },
+            "maxItems": 256,
+            "nullable": true
+          },
+          "expires_at": {
+            "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires",
+            "type": "string",
+            "format": "date-time",
+            "example": "2030-01-01T00:00:00Z",
+            "nullable": true
+          },
+          "is_strict_parameter_mode": {
+            "description": "Strip request parameters the model does not support before it is called",
+            "type": "boolean",
+            "default": false,
+            "example": false
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Key.UpdateRequest": {
+        "properties": {
+          "budget_daily": {
+            "description": "Daily spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1",
+            "type": "number",
+            "example": 1050,
+            "nullable": true
+          },
+          "budget_monthly": {
+            "description": "Monthly spend cap in credits (1 credit = $0.01), at most 10 decimal places. `0` or `null` means unlimited, otherwise at least 1. Must not be below `budget_daily`",
+            "type": "number",
+            "example": 10000,
+            "nullable": true
+          },
+          "blocked_models": {
+            "description": "Model codes this key cannot call, from the AI Router model catalog. Replaces the current list; `null` clears it",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "gpt-4o"
+            },
+            "maxItems": 256,
+            "nullable": true
+          },
+          "expires_at": {
+            "description": "When the key stops working, in the future and no later than 2038-01-19T03:14:07Z. `null` means it never expires",
+            "type": "string",
+            "format": "date-time",
+            "example": "2030-01-01T00:00:00Z",
+            "nullable": true
+          },
+          "is_default": {
+            "description": "`true` makes this the account's default key and unsets the previous one; `false` on the current default key leaves the account without one",
+            "type": "boolean",
+            "example": true
+          },
+          "is_strict_parameter_mode": {
+            "description": "Strip request parameters the model does not support before it is called",
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Usage.ShowRequest": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "default": "24h",
+            "enum": [
+              "1h",
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "example": "7d"
+          }
+        },
+        "type": "object"
+      },
       "AgencyHosting.V1.Domains.ChangeDomainRequest": {
         "required": [
           "domain"
@@ -23966,6 +26027,29 @@
         },
         "type": "object"
       },
+      "Horizons.V1.Websites.StartWebsiteDownloadRequest": {
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "description": "Which version of the website to download: `live` for the published website, `test` for the\npreview in Hostinger AI Builder. Downloading `test` stops the preview while it is backed up.",
+            "type": "string",
+            "enum": [
+              "test",
+              "live"
+            ],
+            "example": "live"
+          },
+          "backup_id": {
+            "description": "Download this Live daily backup instead of the website as it is now: an `id` from the\n`List website backups` tool. Only with `version` `live`.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "example": "4f8e1b2c3d4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c"
+          }
+        },
+        "type": "object"
+      },
       "Hosting.V1.Cache.ToggleCacheRequest": {
         "required": [
           "enabled"
@@ -24069,11 +26153,13 @@
           "time": {
             "description": "Cron schedule expression (for example \"0 2 * * *\" runs daily at 02:00).",
             "type": "string",
+            "maxLength": 255,
             "example": "0 2 * * *"
           },
           "command": {
-            "description": "Command to execute on the schedule.",
+            "description": "Command to execute on the schedule. At most 255 characters, where each shell special character (such as & ; | > < * ? $ and brackets) counts as two.",
             "type": "string",
+            "maxLength": 255,
             "example": "php /home/u123456789/cleanup.php"
           }
         },
@@ -24112,9 +26198,11 @@
             "example": "u123456789_admin"
           },
           "password": {
-            "description": "Database user password.",
+            "description": "Database user password: 8 to 50 characters with uppercase and lowercase letters and a number. Must differ from the database user.",
             "type": "string",
             "format": "password",
+            "maxLength": 50,
+            "minLength": 8,
             "example": "Str0ngP@ssword!"
           },
           "website_domain": {
@@ -25090,7 +27178,7 @@
         ],
         "properties": {
           "from": {
-            "description": "Source URL on the selected website",
+            "description": "Source URL on the selected website. Must be a full http or https URL.",
             "type": "string",
             "maxLength": 255,
             "example": "https://example.com/old-page"
@@ -25169,6 +27257,152 @@
         },
         "type": "object"
       },
+      "ManagedApps.V1.Application.DeployRequest": {
+        "properties": {
+          "environment": {
+            "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD set the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+            "type": "string",
+            "maxLength": 8192,
+            "example": "OPENCLAW_GATEWAY_TOKEN=4f9c2e",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Application.RunActionRequest": {
+        "properties": {
+          "params": {
+            "description": "Action parameters, such as `code` for `channels.telegram.pairing.approve`; checked per action, unknown keys are dropped",
+            "type": "object",
+            "example": {
+              "code": "AB12CD34"
+            },
+            "additionalProperties": true
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Application.SaveSettingsRequest": {
+        "description": "Send `content`, `environment` or both. A field left out keeps the file that is on the virtual machine.",
+        "properties": {
+          "content": {
+            "description": "The whole docker-compose.yaml. It must parse as YAML, and the first published port must give its container port as a number (`\"8080:3000\"`); that service gets public port 80",
+            "type": "string",
+            "maxLength": 32768,
+            "example": "services:\n  openclaw:\n    image: ghcr.io/hostinger/hvps-openclaw-microvm:latest\n    ports:\n      - \"18080\"\n    env_file:\n      - .env\n"
+          },
+          "environment": {
+            "description": "The whole .env, one KEY=value per line, written as sent: keys left out are removed. A hidden secret line sent back exactly as Get application settings returned it keeps its current value",
+            "type": "string",
+            "maxLength": 8192,
+            "example": "TZ=UTC\nOPENCLAW_GATEWAY_TOKEN=__REDACTED__"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Firewall.Rule.StoreRequest": {
+        "required": [
+          "protocol",
+          "source"
+        ],
+        "properties": {
+          "protocol": {
+            "description": "SSH, HTTP, HTTPS, MySQL and PostgreSQL are stored by name with their port and applied as TCP",
+            "type": "string",
+            "enum": [
+              "TCP",
+              "UDP",
+              "ICMP",
+              "ICMPv6",
+              "GRE",
+              "ESP",
+              "AH",
+              "any",
+              "SSH",
+              "HTTP",
+              "HTTPS",
+              "MySQL",
+              "PostgreSQL"
+            ],
+            "example": "TCP"
+          },
+          "port": {
+            "description": "`any`, a port (`22`) or a range (`1000:2000`). Required for TCP and UDP; for SSH, HTTP, HTTPS, MySQL and PostgreSQL leave it out or send their port; for other protocols leave it out or send `any`",
+            "type": "string",
+            "example": "22",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "any",
+              "custom"
+            ],
+            "example": "custom"
+          },
+          "source_detail": {
+            "description": "IPv4 or IPv6 address or CIDR, required when `source` is `custom`; ICMP takes IPv4 only, ICMPv6 IPv6 only",
+            "type": "string",
+            "example": "203.0.113.10",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Firewall.StoreRequest": {
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name to recognise the firewall by: letters, digits, spaces and _ . @ -",
+            "type": "string",
+            "maxLength": 100,
+            "example": "Office only"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.SshKey.DestroyRequest": {
+        "required": [
+          "keys"
+        ],
+        "properties": {
+          "keys": {
+            "description": "The `key` of each SSH key to remove, as the SSH key list returns it. Every line of that key on the virtual machine is removed, whatever its comment",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "minItems": 1,
+            "example": [
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL+tbPLwHm0eiSb18nY3aOVyGSLgxvhW3bAsnSVsNLKa"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.SshKey.StoreRequest": {
+        "required": [
+          "keys"
+        ],
+        "properties": {
+          "keys": {
+            "description": "SSH public key lines to add, each as in id_ed25519.pub: the type (ssh-ed25519, ecdsa-sha2-nistp256, ecdsa-sha2-nistp384 or ecdsa-sha2-nistp521), the base64 key and an optional comment. Never a private key",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "minItems": 1,
+            "example": [
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL+tbPLwHm0eiSb18nY3aOVyGSLgxvhW3bAsnSVsNLKa me@laptop"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ManagedApps.V1.VirtualMachine.MetricsRequest": {
         "required": [
           "period"
@@ -25183,6 +27417,68 @@
               "6months"
             ],
             "example": "daily"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.VirtualMachine.RecreateRequest": {
+        "required": [
+          "catalog_application_id"
+        ],
+        "properties": {
+          "catalog_application_id": {
+            "description": "Catalog app to deploy on the recreated virtual machine; may be the app it already runs",
+            "type": "integer",
+            "example": 6
+          },
+          "environment": {
+            "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+            "type": "string",
+            "maxLength": 8192,
+            "example": "OPENCLAW_GATEWAY_TOKEN=4f9c2e",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.VirtualMachine.RootPasswordUpdateRequest": {
+        "required": [
+          "password"
+        ],
+        "properties": {
+          "password": {
+            "description": "Root password for the virtual machine.\n12 to 50 latin letters, numbers and symbols, with an uppercase letter, a lowercase letter, a number and\nat least one of -().&@?'#;/,+ (no other symbols). Known compromised passwords are rejected.",
+            "type": "string",
+            "format": "password",
+            "maxLength": 50,
+            "minLength": 12,
+            "example": "oMeNRustosIO7#"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.VirtualMachine.SetupRequest": {
+        "required": [
+          "data_center_id",
+          "catalog_application_id"
+        ],
+        "properties": {
+          "data_center_id": {
+            "description": "Data center to create the virtual machine in",
+            "type": "integer",
+            "example": 11
+          },
+          "catalog_application_id": {
+            "description": "Catalog app to deploy once the virtual machine is running",
+            "type": "integer",
+            "example": 6
+          },
+          "environment": {
+            "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+            "type": "string",
+            "maxLength": 8192,
+            "example": "OPENCLAW_GATEWAY_TOKEN=4f9c2e",
+            "nullable": true
           }
         },
         "type": "object"
@@ -27454,6 +29750,468 @@
               "twentytwenty",
               "twentytwentyone"
             ]
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Budget.BudgetResource": {
+        "properties": {
+          "budget_daily": {
+            "description": "Account-wide daily spend cap in credits (1 credit = $0.01), `null` when unlimited",
+            "type": "string",
+            "example": "1050.00",
+            "nullable": true
+          },
+          "budget_monthly": {
+            "description": "Account-wide monthly spend cap in credits (1 credit = $0.01), `null` when unlimited",
+            "type": "string",
+            "example": "10000.00",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Key.KeyCollection": {
+        "description": "Array of [`AIRouter.V1.Key.KeyResource`](#model/airouterv1keykeyresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AIRouter.V1.Key.KeyResource"
+        }
+      },
+      "AIRouter.V1.Key.KeyResource": {
+        "properties": {
+          "id": {
+            "description": "API key ID",
+            "type": "integer",
+            "example": 42
+          },
+          "name": {
+            "type": "string",
+            "example": "Production"
+          },
+          "budget_daily": {
+            "description": "Daily spend cap in credits (1 credit = $0.01), `null` when unlimited",
+            "type": "string",
+            "example": "1050.00",
+            "nullable": true
+          },
+          "budget_monthly": {
+            "description": "Monthly spend cap in credits (1 credit = $0.01), `null` when unlimited",
+            "type": "string",
+            "example": "10000.00",
+            "nullable": true
+          },
+          "blocked_models": {
+            "description": "Model codes this key cannot call",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "gpt-4o"
+            }
+          },
+          "expires_at": {
+            "description": "When the key stops working, `null` when it never expires",
+            "type": "string",
+            "format": "date-time",
+            "example": "2030-01-01T00:00:00Z",
+            "nullable": true
+          },
+          "is_default": {
+            "description": "Whether this is the account's default key",
+            "type": "boolean",
+            "example": true
+          },
+          "is_strict_parameter_mode": {
+            "description": "Whether request parameters the model does not support are stripped before it is called",
+            "type": "boolean",
+            "example": false
+          },
+          "masked_api_key": {
+            "description": "Masked key for display, `null` when the plaintext key is not stored",
+            "type": "string",
+            "example": "sk-hstgr-ab......c912",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T10:00:00Z"
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Key.KeySecretResource": {
+        "properties": {
+          "id": {
+            "description": "API key ID",
+            "type": "integer",
+            "example": 42
+          },
+          "name": {
+            "type": "string",
+            "example": "Production"
+          },
+          "budget_daily": {
+            "description": "Daily spend cap in credits (1 credit = $0.01), `null` when unlimited",
+            "type": "string",
+            "example": "1050.00",
+            "nullable": true
+          },
+          "budget_monthly": {
+            "description": "Monthly spend cap in credits (1 credit = $0.01), `null` when unlimited",
+            "type": "string",
+            "example": "10000.00",
+            "nullable": true
+          },
+          "blocked_models": {
+            "description": "Model codes this key cannot call",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "gpt-4o"
+            }
+          },
+          "expires_at": {
+            "description": "When the key stops working, `null` when it never expires",
+            "type": "string",
+            "format": "date-time",
+            "example": "2030-01-01T00:00:00Z",
+            "nullable": true
+          },
+          "is_default": {
+            "description": "Whether this is the account's default key",
+            "type": "boolean",
+            "example": true
+          },
+          "is_strict_parameter_mode": {
+            "description": "Whether request parameters the model does not support are stripped before it is called",
+            "type": "boolean",
+            "example": false
+          },
+          "masked_api_key": {
+            "description": "Masked key for display, `null` when the plaintext key is not stored",
+            "type": "string",
+            "example": "sk-hstgr-ab......c912",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T10:00:00Z"
+          },
+          "api_key": {
+            "description": "Plaintext API key. Store it securely and pass it as a Bearer token to the AI Router",
+            "type": "string",
+            "example": "sk-hstgr-abcdef0123456789abcdef0123456789c912"
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Model.ModelCollection": {
+        "description": "Array of [`AIRouter.V1.Model.ModelResource`](#model/airouterv1modelmodelresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AIRouter.V1.Model.ModelResource"
+        }
+      },
+      "AIRouter.V1.Model.ModelPricingResource": {
+        "properties": {
+          "input_cost_per_token": {
+            "description": "Credits (1 credit = $0.01) per input token, 10 decimal places",
+            "type": "string",
+            "example": "0.0001250000"
+          },
+          "output_cost_per_token": {
+            "description": "Credits (1 credit = $0.01) per output token, 10 decimal places",
+            "type": "string",
+            "example": "0.0010000000"
+          },
+          "cache_read_cost_per_token": {
+            "description": "Credits (1 credit = $0.01) per input token read from the cache, 10 decimal places, `null` when not priced",
+            "type": "string",
+            "example": "0.0000125000",
+            "nullable": true
+          },
+          "cache_write_cost_per_token": {
+            "description": "Credits (1 credit = $0.01) per input token written to the cache, 10 decimal places, `null` when not priced",
+            "type": "string",
+            "example": "0.0001562500",
+            "nullable": true
+          },
+          "cache_write_1h_cost_per_token": {
+            "description": "Credits (1 credit = $0.01) per input token written to the one-hour cache, 10 decimal places, `null` when not priced",
+            "type": "string",
+            "example": "0.0002500000",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Model.ModelResource": {
+        "properties": {
+          "id": {
+            "description": "Model ID",
+            "type": "integer",
+            "example": 7
+          },
+          "code": {
+            "description": "Model code to pass as `model` in AI Router requests and in a key's `blocked_models`",
+            "type": "string",
+            "example": "gpt-5"
+          },
+          "name": {
+            "type": "string",
+            "example": "GPT-5"
+          },
+          "owned_by": {
+            "description": "Model provider",
+            "type": "string",
+            "example": "openai",
+            "nullable": true
+          },
+          "is_featured": {
+            "description": "Whether the model is highlighted in the catalog",
+            "type": "boolean",
+            "example": true
+          },
+          "labels": {
+            "description": "Display labels, in catalog order",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "Reasoning"
+            }
+          },
+          "pricing": {
+            "$ref": "#/components/schemas/AIRouter.V1.Model.ModelPricingResource"
+          },
+          "max_input_tokens": {
+            "description": "Most input tokens a request can send",
+            "type": "integer",
+            "example": 272000,
+            "nullable": true
+          },
+          "max_output_tokens": {
+            "description": "Most tokens a response can contain",
+            "type": "integer",
+            "example": 128000,
+            "nullable": true
+          },
+          "context_size": {
+            "description": "Context window in tokens",
+            "type": "integer",
+            "example": 400000
+          },
+          "expiration_date": {
+            "description": "When the model stops being available, `null` when no date is set",
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-06-30T00:00:00Z",
+            "nullable": true
+          },
+          "supported_parameters": {
+            "description": "Request parameters the model accepts, `null` when not declared",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "temperature"
+            },
+            "nullable": true
+          },
+          "supported_endpoints": {
+            "description": "AI Router endpoints the model can be called through",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "/v1/chat/completions"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-09-01T10:00:00Z"
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Usage.UsageMetricsResource": {
+        "properties": {
+          "requests": {
+            "type": "integer",
+            "example": 128
+          },
+          "errors": {
+            "type": "integer",
+            "example": 3
+          },
+          "input_tokens": {
+            "type": "integer",
+            "example": 12500
+          },
+          "output_tokens": {
+            "type": "integer",
+            "example": 4300
+          },
+          "cache_read_tokens": {
+            "type": "integer",
+            "example": 700
+          },
+          "cache_write_tokens": {
+            "type": "integer",
+            "example": 0
+          },
+          "charged_cost": {
+            "description": "Credits charged (1 credit = $0.01), 8 decimal places",
+            "type": "string",
+            "example": "12.34567800"
+          },
+          "cache_optimization": {
+            "description": "Credits saved by prompt caching (1 credit = $0.01), 8 decimal places, informational only",
+            "type": "string",
+            "example": "3.21000000"
+          },
+          "avg_latency_ms": {
+            "description": "Mean request latency in milliseconds, `0` when there were no requests",
+            "type": "integer",
+            "example": 812
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Usage.UsageStatsBucketResource": {
+        "properties": {
+          "date": {
+            "description": "Bucket start in UTC, formatted `Y-m-d H:i:s`. Daily buckets start at 00:00:00",
+            "type": "string",
+            "example": "2026-12-01 00:00:00"
+          },
+          "requests": {
+            "type": "integer",
+            "example": 128
+          },
+          "errors": {
+            "type": "integer",
+            "example": 3
+          },
+          "input_tokens": {
+            "type": "integer",
+            "example": 12500
+          },
+          "output_tokens": {
+            "type": "integer",
+            "example": 4300
+          },
+          "cache_read_tokens": {
+            "type": "integer",
+            "example": 700
+          },
+          "cache_write_tokens": {
+            "type": "integer",
+            "example": 0
+          },
+          "charged_cost": {
+            "description": "Credits charged (1 credit = $0.01), 8 decimal places",
+            "type": "string",
+            "example": "12.34567800"
+          },
+          "cache_optimization": {
+            "description": "Credits saved by prompt caching (1 credit = $0.01), 8 decimal places, informational only",
+            "type": "string",
+            "example": "3.21000000"
+          },
+          "avg_latency_ms": {
+            "description": "Mean request latency in milliseconds, `0` when there were no requests",
+            "type": "integer",
+            "example": 812
+          },
+          "models": {
+            "description": "Usage in this bucket per model, ordered by model code",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageStatsModelResource"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Usage.UsageStatsModelResource": {
+        "properties": {
+          "model": {
+            "description": "Model code",
+            "type": "string",
+            "example": "gpt-5"
+          },
+          "name": {
+            "description": "Model name from the catalog, `null` when the model is no longer in it",
+            "type": "string",
+            "example": "GPT-5",
+            "nullable": true
+          },
+          "requests": {
+            "type": "integer",
+            "example": 128
+          },
+          "errors": {
+            "type": "integer",
+            "example": 3
+          },
+          "input_tokens": {
+            "type": "integer",
+            "example": 12500
+          },
+          "output_tokens": {
+            "type": "integer",
+            "example": 4300
+          },
+          "cache_read_tokens": {
+            "type": "integer",
+            "example": 700
+          },
+          "cache_write_tokens": {
+            "type": "integer",
+            "example": 0
+          },
+          "charged_cost": {
+            "description": "Credits charged (1 credit = $0.01), 8 decimal places",
+            "type": "string",
+            "example": "12.34567800"
+          },
+          "cache_optimization": {
+            "description": "Credits saved by prompt caching (1 credit = $0.01), 8 decimal places, informational only",
+            "type": "string",
+            "example": "3.21000000"
+          },
+          "avg_latency_ms": {
+            "description": "Mean request latency in milliseconds, `0` when there were no requests",
+            "type": "integer",
+            "example": 812
+          }
+        },
+        "type": "object"
+      },
+      "AIRouter.V1.Usage.UsageStatsResource": {
+        "properties": {
+          "since": {
+            "description": "Start of the period",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-30T10:00:00Z"
+          },
+          "until": {
+            "description": "End of the period, when the stats were generated",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-01T10:00:00Z"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageMetricsResource"
+          },
+          "stats": {
+            "description": "Buckets sized by `period`, oldest first. Buckets without traffic are omitted",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AIRouter.V1.Usage.UsageStatsBucketResource"
+            }
           }
         },
         "type": "object"
@@ -32994,6 +35752,31 @@
         },
         "type": "object"
       },
+      "Horizons.V1.Websites.CurrentWebsiteDownloadResource": {
+        "required": [
+          "download",
+          "next_live_download_at"
+        ],
+        "properties": {
+          "download": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteDownloadResource"
+              }
+            ],
+            "nullable": true,
+            "description": "The latest download started in the last 7 days, or null when there is none"
+          },
+          "next_live_download_at": {
+            "description": "When a new Live download of the website as it is now can be started, or null when it can be started\nnow. Downloads of a daily backup are not limited.",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T11:00:00Z",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
       "Horizons.V1.Websites.PublishedWebsiteResource": {
         "required": [
           "status",
@@ -33028,12 +35811,140 @@
         },
         "type": "object"
       },
+      "Horizons.V1.Websites.WebsiteBackupCollection": {
+        "description": "Array of [`Horizons.V1.Websites.WebsiteBackupResource`](#model/horizonsv1websiteswebsitebackupresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteBackupResource"
+        }
+      },
+      "Horizons.V1.Websites.WebsiteBackupResource": {
+        "required": [
+          "id",
+          "created_at",
+          "size_bytes"
+        ],
+        "properties": {
+          "id": {
+            "description": "The backup ID, a 64-character hex string, to pass as `backup_id` to the `Start website download` tool",
+            "type": "string",
+            "example": "4f8e1b2c3d4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c"
+          },
+          "created_at": {
+            "description": "When the backup was taken",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-09T03:00:00Z"
+          },
+          "size_bytes": {
+            "description": "Size of the backed up files in bytes, not of the downloaded archive, or null when unknown",
+            "type": "integer",
+            "example": 52428800,
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
       "Horizons.V1.Websites.WebsiteCollection": {
         "description": "Array of [`Horizons.V1.Websites.WebsiteResource`](#model/horizonsv1websiteswebsiteresource)",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/Horizons.V1.Websites.WebsiteResource"
         }
+      },
+      "Horizons.V1.Websites.WebsiteDownloadResource": {
+        "required": [
+          "version",
+          "status",
+          "step",
+          "started_at",
+          "url",
+          "size_bytes",
+          "expires_at",
+          "error_code",
+          "backup_id",
+          "backup_created_at"
+        ],
+        "properties": {
+          "version": {
+            "description": "`live` for the published website, `test` for the preview",
+            "type": "string",
+            "enum": [
+              "test",
+              "live"
+            ],
+            "example": "live"
+          },
+          "status": {
+            "description": "`preparing` while the archive is being made, then `ready` with a `url`, or `failed` with an\n`error_code`",
+            "type": "string",
+            "enum": [
+              "preparing",
+              "ready",
+              "failed"
+            ],
+            "example": "ready"
+          },
+          "step": {
+            "description": "While `preparing`: `backing_up` the website, then `preparing_archive`. Null otherwise.",
+            "type": "string",
+            "enum": [
+              "backing_up",
+              "preparing_archive"
+            ],
+            "example": "backing_up",
+            "nullable": true
+          },
+          "started_at": {
+            "description": "When the download was started",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T10:00:00Z"
+          },
+          "url": {
+            "description": "Link to the `.tar.gz` archive of the project, set once `ready`. It needs no login: anyone who has\nit can download the website's code, its `.env` secrets and its database data until `expires_at`.",
+            "type": "string",
+            "example": "https://example.com/downloads/123e4567-e89b-12d3-a456-426614174000.tar.gz",
+            "nullable": true
+          },
+          "size_bytes": {
+            "description": "Size of the archive in bytes, set once `ready`",
+            "type": "integer",
+            "example": 52428800,
+            "nullable": true
+          },
+          "expires_at": {
+            "description": "When the `url` stops working, set once `ready`",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-17T10:05:00Z",
+            "nullable": true
+          },
+          "error_code": {
+            "description": "Why the download `failed`, or null. `backup_busy`: the website was busy being backed up, and\nstarting the download again in a few minutes may work. `project_download_failed`: anything else.",
+            "type": "string",
+            "enum": [
+              "backup_busy",
+              "project_download_failed"
+            ],
+            "example": "backup_busy",
+            "nullable": true
+          },
+          "backup_id": {
+            "description": "The daily backup being downloaded, or null when the download took its own backup",
+            "type": "string",
+            "example": "4f8e1b2c3d4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c",
+            "nullable": true
+          },
+          "backup_created_at": {
+            "description": "When the backup being downloaded was taken, or null",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-09T03:00:00Z",
+            "nullable": true
+          }
+        },
+        "type": "object"
       },
       "Horizons.V1.Websites.WebsiteResource": {
         "required": [
@@ -34054,6 +36965,135 @@
             "description": "Authentication token to pass as the `X-Auth-Rest` header in TUS upload requests",
             "type": "string",
             "example": "d555be24e1096adcb6a029fbd1f25fdf18db587c5dbd01e0e49b22f67108b121-f496d493c2swfwea"
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Git.GitAutoDeploymentCollection": {
+        "description": "Array of [`Hosting.V1.Git.GitAutoDeploymentResource`](#model/hostingv1gitgitautodeploymentresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Hosting.V1.Git.GitAutoDeploymentResource"
+        }
+      },
+      "Hosting.V1.Git.GitAutoDeploymentDetailsResource": {
+        "required": [
+          "owner",
+          "repository",
+          "branch",
+          "installation_uuid",
+          "commit",
+          "directory"
+        ],
+        "properties": {
+          "owner": {
+            "description": "Repository owner login",
+            "type": "string",
+            "example": "octocat"
+          },
+          "repository": {
+            "description": "Repository name",
+            "type": "string",
+            "example": "my-site"
+          },
+          "branch": {
+            "description": "Deployed branch",
+            "type": "string",
+            "example": "main"
+          },
+          "installation_uuid": {
+            "description": "Git installation the repository was accessed through",
+            "type": "string",
+            "example": "018f5e2a-1234-7890-abcd-1234567890ab"
+          },
+          "commit": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Hosting.V1.Git.GitCommitResource"
+              }
+            ],
+            "nullable": true,
+            "description": "Pushed commit that triggered the deployment; null when saving the auto-deployment settings started it"
+          },
+          "directory": {
+            "description": "Directory under the document root the repository was deployed into; empty for the document root itself",
+            "type": "string",
+            "example": "wp-content/themes/my-theme"
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Git.GitAutoDeploymentLogsResource": {
+        "required": [
+          "logs",
+          "lines"
+        ],
+        "properties": {
+          "logs": {
+            "description": "Deployment log so far; null when no log is available",
+            "type": "string",
+            "example": "[2026-12-09 12:00:01] === Deployment started ===\n[2026-12-09 12:00:01] ==> Cloning repository",
+            "nullable": true
+          },
+          "lines": {
+            "description": "Number of lines in `logs`",
+            "type": "integer",
+            "example": 2
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Git.GitAutoDeploymentResource": {
+        "required": [
+          "uuid",
+          "state",
+          "details",
+          "error_message",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "uuid": {
+            "description": "Auto-deployment UUID, used to read its logs",
+            "type": "string",
+            "example": "019da87a-290a-711e-8c46-522c2c20dd4e"
+          },
+          "state": {
+            "description": "`deploying` while the deployment runs, then `completed` or `failed`",
+            "type": "string",
+            "enum": [
+              "deploying",
+              "completed",
+              "failed"
+            ],
+            "example": "completed"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Hosting.V1.Git.GitAutoDeploymentDetailsResource"
+              }
+            ],
+            "nullable": true,
+            "description": "Repository, branch, commit and directory of the deployment"
+          },
+          "error_message": {
+            "description": "Why the deployment failed; null unless `state` is `failed`",
+            "type": "string",
+            "example": "install: Your lock file does not contain a compatible set of packages.",
+            "nullable": true
+          },
+          "created_at": {
+            "description": "When the deployment started",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-09T12:00:00Z"
+          },
+          "updated_at": {
+            "description": "When the deployment state last changed",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-09T12:01:30Z"
           }
         },
         "type": "object"
@@ -37316,6 +40356,16 @@
         },
         "type": "object"
       },
+      "ManagedApps.V1.Application.ActionResultResource": {
+        "description": "What the app answered; the keys depend on the action and keep the app's own camelCase names.\nFor example `gateway.status`: `{status, version, imageVersion}`; `channels.telegram.status`: `{enabled,\nconfigured, running, connected, botUsername, ...}`; `channels.telegram.pairing.list`: `{requests: [{code, id,\ncreatedAt}]}`; `channels.telegram.pairing.approve`: `{ok, code}`; `channels.<channel>.settings.get`:\nthe channel's settings with the bot token redacted, `{}` when the channel is not set up; `owner.reset`:\n`{reset}`.",
+        "type": "object",
+        "example": {
+          "status": "online",
+          "version": "2026.11.2",
+          "imageVersion": "2026.11.2"
+        },
+        "additionalProperties": true
+      },
       "ManagedApps.V1.Application.ApplicationCollection": {
         "description": "Array of [`ManagedApps.V1.Application.ApplicationResource`](#model/managedappsv1applicationapplicationresource)",
         "type": "array",
@@ -37369,9 +40419,84 @@
             "example": "services:\n  openclaw:\n    image: ghcr.io/hostinger/hvps-openclaw-microvm:latest\n"
           },
           "environment": {
-            "description": "Current .env of the app; secret values come back as `__REDACTED__`",
+            "description": "Current .env of the app; secret values come back hidden",
             "type": "string",
             "example": "PORT=8080\nOPENCLAW_GATEWAY_TOKEN=__REDACTED__"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Application.ContainerCollection": {
+        "description": "Array of [`ManagedApps.V1.Application.ContainerResource`](#model/managedappsv1applicationcontainerresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Application.ContainerResource"
+        }
+      },
+      "ManagedApps.V1.Application.ContainerResource": {
+        "properties": {
+          "service": {
+            "description": "Docker Compose service the container runs",
+            "type": "string",
+            "example": "redis"
+          },
+          "state": {
+            "description": "Docker container state, such as `running`, `restarting`, `exited` or `created`",
+            "type": "string",
+            "example": "restarting"
+          },
+          "health": {
+            "description": "Docker health check result, such as `starting`, `healthy` or `unhealthy`; null when the service has no health check",
+            "type": "string",
+            "example": "healthy",
+            "nullable": true
+          },
+          "is_main": {
+            "description": "Whether this is the app's main service, the one that decides whether the app is ready",
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Application.LogCollection": {
+        "description": "Array of [`ManagedApps.V1.Application.LogResource`](#model/managedappsv1applicationlogresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Application.LogResource"
+        }
+      },
+      "ManagedApps.V1.Application.LogEntryCollection": {
+        "description": "Array of [`ManagedApps.V1.Application.LogEntryResource`](#model/managedappsv1applicationlogentryresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Application.LogEntryResource"
+        }
+      },
+      "ManagedApps.V1.Application.LogEntryResource": {
+        "properties": {
+          "timestamp": {
+            "description": "When the container printed the line; empty for notes such as a truncation notice",
+            "type": "string",
+            "example": "2026-11-23T10:15:42.123456789Z"
+          },
+          "line": {
+            "description": "Log line without colour codes",
+            "type": "string",
+            "example": "[gateway] listening on ws://0.0.0.0:18789"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Application.LogResource": {
+        "properties": {
+          "service": {
+            "description": "Container that printed the lines, as Docker Compose names it (service and replica number), or `[error]` when the logs could not be read",
+            "type": "string",
+            "example": "openclaw-1"
+          },
+          "entries": {
+            "$ref": "#/components/schemas/ManagedApps.V1.Application.LogEntryCollection"
           }
         },
         "type": "object"
@@ -37670,6 +40795,124 @@
         },
         "type": "object"
       },
+      "ManagedApps.V1.Firewall.FirewallCollection": {
+        "description": "Array of [`ManagedApps.V1.Firewall.FirewallResource`](#model/managedappsv1firewallfirewallresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallResource"
+        }
+      },
+      "ManagedApps.V1.Firewall.FirewallResource": {
+        "properties": {
+          "id": {
+            "description": "Firewall ID",
+            "type": "integer",
+            "example": 3
+          },
+          "name": {
+            "description": "Firewall name",
+            "type": "string",
+            "example": "Office only"
+          },
+          "is_enabled": {
+            "description": "While any firewall of the virtual machine is enabled, inbound traffic its rules do not allow is dropped",
+            "type": "boolean",
+            "example": true
+          },
+          "is_synced": {
+            "description": "`false` while rule changes of an enabled firewall are not applied yet; sync the firewalls to apply them",
+            "type": "boolean",
+            "example": true
+          },
+          "rules_count": {
+            "type": "integer",
+            "example": 1
+          },
+          "rules": {
+            "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallRuleCollection"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Firewall.FirewallRuleCollection": {
+        "description": "Array of [`ManagedApps.V1.Firewall.FirewallRuleResource`](#model/managedappsv1firewallfirewallruleresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Firewall.FirewallRuleResource"
+        }
+      },
+      "ManagedApps.V1.Firewall.FirewallRuleResource": {
+        "properties": {
+          "id": {
+            "description": "Firewall rule ID",
+            "type": "integer",
+            "example": 12
+          },
+          "action": {
+            "description": "Only allow rules exist",
+            "type": "string",
+            "enum": [
+              "accept"
+            ],
+            "example": "accept"
+          },
+          "protocol": {
+            "description": "Protocol as sent; SSH, HTTP, HTTPS, MySQL and PostgreSQL come back by name with their port",
+            "type": "string",
+            "enum": [
+              "TCP",
+              "UDP",
+              "ICMP",
+              "ICMPv6",
+              "GRE",
+              "ESP",
+              "AH",
+              "any",
+              "SSH",
+              "HTTP",
+              "HTTPS",
+              "MySQL",
+              "PostgreSQL"
+            ],
+            "example": "SSH"
+          },
+          "port": {
+            "description": "`any`, a port or a port range",
+            "type": "string",
+            "example": "22"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "any",
+              "custom"
+            ],
+            "example": "custom"
+          },
+          "source_detail": {
+            "description": "`any`, or the IP address or CIDR",
+            "type": "string",
+            "example": "203.0.113.10"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
       "ManagedApps.V1.Metrics.MetricsPointCollection": {
         "description": "Array of [`ManagedApps.V1.Metrics.MetricsPointResource`](#model/managedappsv1metricsmetricspointresource)",
         "type": "array",
@@ -37778,6 +41021,52 @@
           },
           "points": {
             "$ref": "#/components/schemas/ManagedApps.V1.Metrics.MetricsPointCollection"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.Snapshot.SnapshotResource": {
+        "properties": {
+          "id": {
+            "description": "Snapshot ID",
+            "type": "integer",
+            "example": 7
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "description": "When the snapshot is deleted, one day after it was taken",
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.SshKey.SshKeyCollection": {
+        "description": "Array of [`ManagedApps.V1.SshKey.SshKeyResource`](#model/managedappsv1sshkeysshkeyresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.SshKey.SshKeyResource"
+        }
+      },
+      "ManagedApps.V1.SshKey.SshKeyResource": {
+        "properties": {
+          "key": {
+            "description": "Key type and base64 key; send it in `keys` to remove the key",
+            "type": "string",
+            "example": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL+tbPLwHm0eiSb18nY3aOVyGSLgxvhW3bAsnSVsNLKa"
+          },
+          "comment": {
+            "description": "Comment after the key, usually where the key comes from",
+            "type": "string",
+            "example": "me@laptop",
+            "nullable": true
           }
         },
         "type": "object"
@@ -39246,7 +42535,8 @@
           "type": {
             "type": "string",
             "enum": [
-              "form"
+              "form",
+              "popup"
             ],
             "example": "form"
           },
@@ -39297,9 +42587,29 @@
           "type": {
             "type": "string",
             "enum": [
-              "form"
+              "form",
+              "popup"
             ],
             "example": "form"
+          },
+          "variant": {
+            "description": "The popup's type, or null for an inline form. Only the forms list reports it: creating, updating and duplicating a form always return null here, even for a popup.",
+            "type": "string",
+            "enum": [
+              "classic",
+              "wheel",
+              "scratch"
+            ],
+            "example": "wheel",
+            "nullable": true
+          },
+          "websites": {
+            "description": "Domains the popup is limited to. Empty when it shows on every connected website, and for an inline form. Only the forms list reports it: creating, updating and duplicating a form always return an empty list here, even for a popup.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "shop.example.com"
+            }
           },
           "template": {
             "$ref": "#/components/schemas/Reach.V1.Forms.FormTemplateResource"
@@ -42288,6 +45598,33 @@
       }
     },
     "parameters": {
+      "keyId": {
+        "name": "keyId",
+        "in": "path",
+        "description": "AI Router API key ID",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 42
+        }
+      },
+      "ai_router_usage_period": {
+        "name": "period",
+        "in": "query",
+        "description": "Trailing time range ending now: `1h` or `24h` (hourly buckets), `7d` or `30d` (daily buckets)",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "default": "24h",
+          "enum": [
+            "1h",
+            "24h",
+            "7d",
+            "30d"
+          ],
+          "example": "7d"
+        }
+      },
       "agency_cron_job_uuid_path": {
         "name": "uuid",
         "in": "path",
@@ -42839,6 +46176,41 @@
           "type": "string",
           "format": "uuid",
           "example": "9d4f8a1e-2b3c-4d5e-8f6a-7b8c9d0e1f2a"
+        }
+      },
+      "git_auto_deployment_states": {
+        "name": "states",
+        "in": "query",
+        "description": "Only deployments in these states. Accepts a comma-separated list.",
+        "required": false,
+        "style": "form",
+        "explode": false,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "deploying",
+              "completed",
+              "failed"
+            ]
+          },
+          "example": [
+            "deploying",
+            "failed"
+          ],
+          "nullable": true
+        }
+      },
+      "git_auto_deployment_uuid_path": {
+        "name": "uuid",
+        "in": "path",
+        "description": "Auto-deployment UUID from `List Git auto-deployments`",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid",
+          "example": "019da87a-290a-711e-8c46-522c2c20dd4e"
         }
       },
       "status": {
@@ -43474,6 +46846,17 @@
           "example": 1831
         }
       },
+      "managed_apps_application_action": {
+        "name": "applicationAction",
+        "in": "path",
+        "description": "Name of the app action, such as `gateway.status` or `channels.telegram.pairing.approve`",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z][a-z.]*$",
+          "example": "gateway.status"
+        }
+      },
       "managed_apps_catalog_application_id": {
         "name": "catalogApplicationId",
         "in": "path",
@@ -43482,6 +46865,26 @@
         "schema": {
           "type": "integer",
           "example": 6
+        }
+      },
+      "managed_apps_firewall_id": {
+        "name": "firewallId",
+        "in": "path",
+        "description": "Firewall ID",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 3
+        }
+      },
+      "managed_apps_firewall_rule_id": {
+        "name": "ruleId",
+        "in": "path",
+        "description": "Firewall rule ID",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 12
         }
       },
       "managed_apps_metrics_period": {
@@ -43959,6 +47362,33 @@
       "description": "List the checks the agent readiness scanner runs, with the\ncategory and weight of each, so scan results can be shown\nwith human-readable check names.",
       "x-displayName": "Checks",
       "x-parent": "Agent Readiness"
+    },
+    {
+      "name": "AI Router"
+    },
+    {
+      "name": "AI Router: API keys",
+      "description": "Manage the API keys used to call the Hostinger AI Router, an\nOpenAI-compatible LLM gateway. Each key can carry its own daily\nand monthly spend caps, a list of blocked models and an expiry\ndate. Pass the key as a Bearer token in the `Authorization`\nheader of your inference requests.",
+      "x-displayName": "API keys",
+      "x-parent": "AI Router"
+    },
+    {
+      "name": "AI Router: Usage",
+      "description": "Track AI Router requests, errors, token counts, latency and\ncredits spent, for the whole account or a single API key,\nbroken down per model.",
+      "x-displayName": "Usage",
+      "x-parent": "AI Router"
+    },
+    {
+      "name": "AI Router: Models",
+      "description": "Browse the models available through the AI Router, with their\ncontext size, supported endpoints and parameters, and per-token\nprices in credits.",
+      "x-displayName": "Models",
+      "x-parent": "AI Router"
+    },
+    {
+      "name": "AI Router: Budget",
+      "description": "View and set account-wide daily and monthly spend caps that apply\nto all AI Router API keys together. Amounts are in credits\n(1 credit = $0.01).",
+      "x-displayName": "Budget",
+      "x-parent": "AI Router"
     },
     {
       "name": "Billing"
@@ -44571,13 +48001,13 @@
     },
     {
       "name": "Managed Apps: Virtual machines",
-      "description": "View the virtual machines that run your Managed apps. Each\nvirtual machine runs one app, such as OpenClaw, Hermes, n8n or\nPaperclip, as a Docker Compose project, and answers on its own\ndomain and IP addresses.",
+      "description": "View, set up, power on and reboot the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand change the app they run. Each virtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
       "x-displayName": "Virtual machines",
       "x-parent": "Managed Apps"
     },
     {
       "name": "Managed Apps: Applications",
-      "description": "View, start, stop and restart the apps installed on a Managed apps\nvirtual machine, and read each app's docker-compose.yaml and .env.",
+      "description": "List, deploy, configure, start, stop, restart, update and remove the\napps on a Managed apps virtual machine, read their docker-compose.yaml,\n.env, logs and container states, and run the actions each app offers.",
       "x-displayName": "Applications",
       "x-parent": "Managed Apps"
     },
@@ -44591,6 +48021,24 @@
       "name": "Managed Apps: Actions",
       "description": "Follow what happened on a Managed apps virtual machine: setup,\nstart, restart, app deploys and changes, snapshots and others,\neach with its state.",
       "x-displayName": "Actions",
+      "x-parent": "Managed Apps"
+    },
+    {
+      "name": "Managed Apps: SSH keys",
+      "description": "View, add and remove the SSH public keys that can log in as root\non a Managed apps virtual machine.",
+      "x-displayName": "SSH keys",
+      "x-parent": "Managed Apps"
+    },
+    {
+      "name": "Managed Apps: Snapshots",
+      "description": "Take, view, restore and delete the snapshot of a Managed apps\nvirtual machine's disk. Each virtual machine keeps one snapshot\nfor one day.",
+      "x-displayName": "Snapshots",
+      "x-parent": "Managed Apps"
+    },
+    {
+      "name": "Managed Apps: Firewalls",
+      "description": "Control which inbound traffic reaches a Managed apps virtual\nmachine: create its firewall, add, edit and remove allow rules,\nand enable, disable, sync or remove the firewall.",
+      "x-displayName": "Firewalls",
       "x-parent": "Managed Apps"
     },
     {
@@ -44663,6 +48111,15 @@
       "tags": [
         "Agent Readiness: Scans",
         "Agent Readiness: Checks"
+      ]
+    },
+    {
+      "name": "AI Router",
+      "tags": [
+        "AI Router: API keys",
+        "AI Router: Usage",
+        "AI Router: Models",
+        "AI Router: Budget"
       ]
     },
     {
@@ -44826,7 +48283,10 @@
         "Managed Apps: Virtual machines",
         "Managed Apps: Applications",
         "Managed Apps: Catalog",
-        "Managed Apps: Actions"
+        "Managed Apps: Actions",
+        "Managed Apps: SSH keys",
+        "Managed Apps: Snapshots",
+        "Managed Apps: Firewalls"
       ]
     },
     {
