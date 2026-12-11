@@ -5,14 +5,14 @@
     "file": "openapi.json",
     "source": "https://raw.githubusercontent.com/hostinger/api/main/openapi.json",
     "version": "3.0.0",
-    "infoVersion": "6.25.3",
-    "paths": 429
+    "infoVersion": "8.4.0",
+    "paths": 435
   },
   "docs": [
     {
       "path": "README.md",
       "source": "https://raw.githubusercontent.com/hostinger/api/main/README.md",
-      "bytes": 1918
+      "bytes": 1907
     },
     {
       "path": "CHANGELOG.md",

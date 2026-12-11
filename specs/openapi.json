@@ -2,13 +2,13 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Hostinger API",
-    "description": "# Overview\nThe Hostinger API provides a comprehensive set of endpoints that allow developers\nto interact with Hostinger's services programmatically.\nThis API enables you to manage various aspects of your Hostinger account.\n\nThe Hostinger API is a (mostly) RESTful API that uses standard HTTP methods and status codes.\n# Authentication\nThe Hostinger API uses tokens for authentication. To authenticate your requests,\nyou need to include a valid bearer token in the Authorization header of your HTTP requests:\n```yaml\nAuthorization: Bearer YOUR_API_TOKEN\n```\nAPI tokens for individual users can be created and managed from\nthe [Account page](https://hpanel.hostinger.com/profile/api) of the Hostinger Panel.\nTokens will have same permissions as the owning user.\nOptionally, tokens can be set to expire after a certain period of time.\n# Rate Limiting\nTo ensure fair usage and prevent abuse,\nthe API enforces rate limits on the number of requests that can be made within a certain time period.\nIf you exceed the rate limit, you will receive a 429 Too Many Requests response.\nYour IP address might get temporarily blocked if you exceed the rate limit multiple times.\n\nEvery response carries the\n[standard RateLimit headers](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/)\nso you can throttle yourself without waiting for a 429:\n- `RateLimit-Policy: \"api\";q=90;w=60` - the quota (`q`) and its window in seconds (`w`).\n- `RateLimit: \"api\";r=89;t=60` - requests remaining (`r`) and seconds until the quota resets (`t`).\n- `Retry-After: 42` - on a 429 only, the seconds to wait before retrying.\n\nThe legacy `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`\nheaders are still sent alongside them.\n# Parameters\nAll requests sent to API must have the content type `application/json`.\n`POST`, `PUT`, `PATCH` methods may include a JSON object in the request body.\nDocumentation provides required structure and examples of the object.\nSome endpoints require path parameters.\nThese parameters are included in the URL path and are marked with curly braces.\n# Pagination\nSome endpoints return a large number of items.\nTo make these responses more manageable, the API uses pagination.\nBy default, the API returns50 items per page.\n\n The page number can be specified using the `page` query parameter,\n for example: `/api/vps/v1/public-keys?page=2`\n# Errors\nThe Hostinger API uses standard HTTP status codes to indicate the success or failure of a request.\nIn case of an error, the API will return a JSON response with an `error` field,\ncontaining a human-readable error message.\nError responses also contain a `correlation_id` field\nwhich can be used to identify the request in case you need to contact support.\n# SDKs & Tools\nTo help you get started with the Hostinger API,we provide SDKs and tools in various programming languages.\nThe usage & documentation for each SDK can be found in the respective repositories:\n- Ansible - https://github.com/hostinger/ansible-collection-hostinger\n- CLI - https://github.com/hostinger/api-cli\n- n8n node - https://github.com/hostinger/api-n8n-node\n- MCP server - https://github.com/hostinger/api-mcp-server\n- PHP - https://github.com/hostinger/api-php-sdk\n- Python - https://github.com/hostinger/api-python-sdk\n- Terraform - https://github.com/hostinger/terraform-provider-hostinger\n- Node / TypeScript - https://github.com/hostinger/api-typescript-sdk\n- Postman collection - https://www.postman.com/hostinger-api\n- WHMCS module - https://github.com/hostinger/api-whmcs-plugin\n# Change log\nFor information on the latest changes to the API,\nplease refer to the [change log](https://github.com/hostinger/api/blob/main/CHANGELOG.md).\n# Support\nIf you have any questions, feedback or feature requests,\nplease create an [issue](https://github.com/hostinger/api/issues)\nor [discussion](https://github.com/hostinger/api/discussions) on the repository.\n\nFor any support take a look at our [Github Repository](https://github.com/hostinger/api/),\ndedicated to the Hostinger API.",
+    "description": "# Overview\nThe Hostinger API provides a comprehensive set of endpoints that allow developers\nto interact with Hostinger's services programmatically.\nThis API enables you to manage various aspects of your Hostinger account.\n\nThe Hostinger API is a (mostly) RESTful API that uses standard HTTP methods and status codes.\n# Authentication\nThe Hostinger API uses tokens for authentication. To authenticate your requests,\nyou need to include a valid bearer token in the Authorization header of your HTTP requests:\n```yaml\nAuthorization: Bearer YOUR_API_TOKEN\n```\nAPI tokens for individual users can be created and managed from\nthe [Account page](https://hpanel.hostinger.com/profile/api) of the Hostinger Panel.\nTokens will have same permissions as the owning user.\nOptionally, tokens can be set to expire after a certain period of time.\n# Rate Limiting\nTo ensure fair usage and prevent abuse,\nthe API enforces rate limits on the number of requests that can be made within a certain time period.\nIf you exceed the rate limit, you will receive a 429 Too Many Requests response.\nYour IP address might get temporarily blocked if you exceed the rate limit multiple times.\n\nEvery response carries the\n[standard RateLimit headers](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/)\nso you can throttle yourself without waiting for a 429:\n- `RateLimit-Policy: \"api\";q=90;w=60` - the quota (`q`) and its window in seconds (`w`).\n- `RateLimit: \"api\";r=89;t=60` - requests remaining (`r`) and seconds until the quota resets (`t`).\n- `Retry-After: 42` - on a 429 only, the seconds to wait before retrying.\n\nThe legacy `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`\nheaders are still sent alongside them.\n# Parameters\nAll requests sent to API must have the content type `application/json`.\n`POST`, `PUT`, `PATCH` methods may include a JSON object in the request body.\nDocumentation provides required structure and examples of the object.\nSome endpoints require path parameters.\nThese parameters are included in the URL path and are marked with curly braces.\n# Pagination\nSome endpoints return a large number of items.\nTo make these responses more manageable, the API uses pagination.\nBy default, the API returns50 items per page.\n\n The page number can be specified using the `page` query parameter,\n for example: `/api/vps/v1/public-keys?page=2`\n# Errors\nThe Hostinger API uses standard HTTP status codes to indicate the success or failure of a request.\nIn case of an error, the API will return a JSON response with an `error` field,\ncontaining a human-readable error message.\nError responses also contain a `correlation_id` field\nwhich can be used to identify the request in case you need to contact support.\n# SDKs & Tools\nTo help you get started with the Hostinger API,we provide SDKs and tools in various programming languages.\nThe usage & documentation for each SDK can be found in the respective repositories:\n- Ansible - https://github.com/hostinger/ansible-collection-hostinger\n- CLI - https://github.com/hostinger/api-cli\n- n8n node - https://github.com/hostinger/api-n8n-node\n- MCP server - https://github.com/hostinger/mcp\n- PHP - https://github.com/hostinger/api-php-sdk\n- Python - https://github.com/hostinger/api-python-sdk\n- Terraform - https://github.com/hostinger/terraform-provider-hostinger\n- Node / TypeScript - https://github.com/hostinger/api-typescript-sdk\n- Postman collection - https://www.postman.com/hostinger-api\n- WHMCS module - https://github.com/hostinger/api-whmcs-plugin\n# Change log\nFor information on the latest changes to the API,\nplease refer to the [change log](https://github.com/hostinger/api/blob/main/CHANGELOG.md).\n# Support\nIf you have any questions, feedback or feature requests,\nplease create an [issue](https://github.com/hostinger/api/issues)\nor [discussion](https://github.com/hostinger/api/discussions) on the repository.\n\nFor any support take a look at our [Github Repository](https://github.com/hostinger/api/),\ndedicated to the Hostinger API.",
     "contact": {
       "name": "Hostinger",
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "6.25.3",
+    "version": "8.4.0",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -2718,7 +2718,7 @@
           "DNS: Zone"
         ],
         "summary": "Update DNS records",
-        "description": "Update DNS records for the selected domain.\n\nUsing `overwrite = true` will replace existing records with the provided ones. \nOtherwise existing records will be updated and new records will be added.\n\nUse this endpoint to modify domain DNS configuration.",
+        "description": "Deprecated: to add a record use the add DNS record endpoint, to change one value use the update one\nDNS record endpoint, to remove one value use the delete DNS records endpoint with `content`.\n\nUpdate DNS records for the selected domain.\n\nUsing `overwrite = true` will replace existing records with the provided ones. \nOtherwise existing records will be updated and new records will be added.\n\nUse this endpoint to modify domain DNS configuration.",
         "operationId": "DNS_updateDNSRecordsV1",
         "parameters": [
           {
@@ -2755,14 +2755,15 @@
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
-        }
+        },
+        "deprecated": true
       },
       "delete": {
         "tags": [
           "DNS: Zone"
         ],
         "summary": "Delete DNS records",
-        "description": "Delete DNS records for the selected domain.\n\nTo filter which records to delete, add the `name` of the record and `type` to the filter. \nMultiple filters can be provided with single request.\n\nIf you have multiple records with the same name and type, and you want to delete only part of them,\nrefer to the `Update zone records` endpoint.\n\nUse this endpoint to remove specific DNS records from domains.",
+        "description": "Delete DNS records for the selected domain.\n\nEach filter selects records by `name` and `type`. Add `content` to delete only the one record with\nthat value and keep the others; it is matched like in the update one DNS record endpoint, and if no\nrecord matches a filter's `content`, nothing is deleted and the response is `404`. If a disabled value\nwould stay in a set that loses a value this way, nothing is deleted and the response is `409`, because\ndeleting would enable it; change it in hPanel first. Without `content`,\nevery record with that name and type is deleted, for example all `TXT` records at `@`, including SPF\nand verification records.\nMultiple filters can be provided with single request.\n\nTo change one value instead of deleting it, use the update one DNS record endpoint.\n\nUse this endpoint to remove specific DNS records from domains.",
         "operationId": "DNS_deleteDNSRecordsV1",
         "parameters": [
           {
@@ -2792,6 +2793,108 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/dns/v1/zones/{domain}/records": {
+      "post": {
+        "tags": [
+          "DNS: Zone"
+        ],
+        "summary": "Add DNS record",
+        "description": "Add one DNS record to the selected domain.\n\nThis endpoint only adds. Other values with the same name and type (for example SPF and verification\n`TXT` records at `@`) are kept. `name` may be `@`, a subdomain such as `www`, or the full name\n(`www.example.com`), in any letter case.\n\nAll values with the same name and type share one TTL: `ttl`, when given, changes it for all of them;\nwhen omitted, the existing TTL is kept (a new name and type gets the default TTL for its type).\n\nAdding a mail record (`MX`, or an SPF or DKIM `TXT`) to a domain without real mail records also removes\nthe placeholder anti-spoofing records Hostinger adds to such domains (a null `MX` and a reject-all SPF\nand DMARC), because they would block the new mail setup.\n\nTo change one existing value, use the update one DNS record endpoint. To remove one, use the\ndelete DNS records endpoint with `content`.\n\nUse this endpoint to add a record such as a verification `TXT`, an `MX` or a subdomain `A` record.",
+        "operationId": "DNS_addDNSRecordV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DNS.V1.Zone.Record.StoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "DNS: Zone"
+        ],
+        "summary": "Update one DNS record",
+        "description": "Replace the value of exactly one DNS record of the selected domain.\n\nThe record is found by `name`, `type` and its current value in `content`, and its value is replaced\nwith `new_content`. Every other value with the same name and type is kept. If no record matches,\nnothing changes and the response is `404`. `content` is matched the way the zone records list shows\nit; a trailing dot on `CNAME`, `MX`, `NS` and `SRV` targets and quotes around `TXT` values are optional,\nand names and targets are compared in any letter case (`TXT` text is compared exactly).\n\nIf any value with this name and type is disabled, the response is `409` and nothing changes, because\nwriting the set back would enable it. Change such records with the update DNS records endpoint.\n\nThe record set is read and then written back, which is not atomic: a change made to the same\nname and type in between is overwritten. Do not change the same name and type in parallel.\n\nTo add a value, use the add DNS record endpoint. To remove one, use the delete DNS records endpoint\nwith `content`.\n\nUse this endpoint to change one record, such as an `A` record's IP address or one `TXT` value.",
+        "operationId": "DNS_updateOneDNSRecordV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/domain"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DNS.V1.Zone.Record.UpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
@@ -7634,6 +7737,45 @@
         }
       }
     },
+    "/api/hosting/v1/accounts/{username}/backups/snapshots": {
+      "get": {
+        "tags": [
+          "Hosting: Backups"
+        ],
+        "summary": "List backup snapshots",
+        "description": "Returns the snapshots of the hosting account's backups from the last 49 days, newest first.\nA backup is taken of the whole account at a point in time; each snapshot of it holds the\nfiles of the account or one database. Use it to tell which backups exist, of which type and\nfrom when.\n\nUse `types` to list only snapshots of some types, e.g. `types=files,databases`. The list\nholds no download links.",
+        "operationId": "hosting_listBackupSnapshotsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/hosting_backup_snapshot_types"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Backups.BackupSnapshotCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/hosting/v1/accounts/{username}/websites/{domain}/cache/clear": {
       "delete": {
         "tags": [
@@ -9753,6 +9895,101 @@
         }
       }
     },
+    "/api/hosting/v1/accounts/{username}/malware/files": {
+      "get": {
+        "tags": [
+          "Hosting: Malware"
+        ],
+        "summary": "List malware files",
+        "description": "Returns the files and database content the malware scanner detected on the hosting account,\nnewest detection first, with the path, the classification and what happened to each\ndetection. Filter with `domain`, `status`, `from` and `to`.\n\nThe scanner is named in `malware_service` of\nGET /api/hosting/v1/accounts/{username}/malware/overview. When it is `imunify`, the list\ncovers the last 30 days, a `domain` that is not on the account returns an empty list, and\nwithout a `status` filter the detections not yet removed or cleaned come first, then the\nrest, each group newest first. Otherwise a `domain` that is not on the account is not found.\n\nAnswers 503 while the malware scanner of the server is temporarily unavailable; the call\ncan be retried later. When the scanner is `monarx`, such a failure can also answer 500.",
+        "operationId": "hosting_listMalwareFilesV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          },
+          {
+            "$ref": "#/components/parameters/hosting_malware_file_domain"
+          },
+          {
+            "$ref": "#/components/parameters/hosting_malware_file_status"
+          },
+          {
+            "$ref": "#/components/parameters/hosting_malware_file_from"
+          },
+          {
+            "$ref": "#/components/parameters/hosting_malware_file_to"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Hosting.V1.Malware.MalwareFileCollection"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/malware/overview": {
+      "get": {
+        "tags": [
+          "Hosting: Malware"
+        ],
+        "summary": "Show malware scan overview",
+        "description": "Returns the malware scan overview of the hosting account: which scanner protects it, how\nmany malicious and compromised detections it has and how many of them are not removed or\ncleaned yet, and when the last scan ran.\n\nUse it to check whether an account is infected, then list the detections with\nGET /api/hosting/v1/accounts/{username}/malware/files. The scanner is named in\n`malware_service`; on a server scanned by `imunify` the counts cover the last 30 days.\n\nAnswers 503 while the malware scanner of the server is temporarily unavailable; the call\ncan be retried later.",
+        "operationId": "hosting_showMalwareScanOverviewV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Malware.MalwareOverviewResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds": {
       "get": {
         "tags": [
@@ -11785,6 +12022,48 @@
           },
           "409": {
             "$ref": "#/components/responses/Common.Response.ConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/websites/{domain}/error-logs": {
+      "get": {
+        "tags": [
+          "Hosting: Websites"
+        ],
+        "summary": "Get website error logs",
+        "description": "Returns the most recent lines of the website's web server error log, such as PHP errors and\nfailed requests, most recent last. Use it to find out why a website answers with an error,\nfor example HTTP 500.\n\n`limit` counts lines, and one PHP fatal error takes four of them. A website with nothing\nlogged returns an empty `logs` list. PHP errors are logged only while the `log_errors` PHP\noption of the website is on; turn it on by sending `{\"options\": {\"log_errors\": \"On\"}}` to\nPATCH /api/hosting/v1/accounts/{username}/websites/{domain}/php/options.\n\nLines are returned as logged and can hold visitor IP addresses and request paths.",
+        "operationId": "hosting_getWebsiteErrorLogsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/domain"
+          },
+          {
+            "$ref": "#/components/parameters/hosting_error_logs_limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Websites.ErrorLogsResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
@@ -14668,9 +14947,9 @@
         "tags": [
           "Managed Apps: Firewalls"
         ],
-        "summary": "Disable firewall",
-        "description": "Disable a firewall of a Managed apps virtual machine, keeping its rules. With every firewall disabled, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
-        "operationId": "managed-apps_disableFirewallV1",
+        "summary": "Deactivate firewall on virtual machine",
+        "description": "Deactivate a firewall of a Managed apps virtual machine, keeping its rules. With every firewall deactivated, all\ninbound traffic is allowed. The virtual machine must be running or stopped.\n\nReturns the action that applies the change. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_deactivateFirewallOnVirtualMachineV1",
         "parameters": [
           {
             "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -14708,9 +14987,9 @@
         "tags": [
           "Managed Apps: Firewalls"
         ],
-        "summary": "Enable firewall",
-        "description": "Enable a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
-        "operationId": "managed-apps_enableFirewallV1",
+        "summary": "Activate firewall on virtual machine",
+        "description": "Activate a firewall of a Managed apps virtual machine and apply its rules. From then on, inbound traffic that no\nrule allows is dropped; **a firewall without rules blocks all inbound traffic**, including the app's web\naddress. The virtual machine must be running or stopped.\n\nReturns the action that applies the rules. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_activateFirewallOnVirtualMachineV1",
         "parameters": [
           {
             "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -15406,9 +15685,9 @@
         "tags": [
           "Managed Apps: Virtual machines"
         ],
-        "summary": "Change virtual machine application",
+        "summary": "Recreate virtual machine with application",
         "description": "Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the\ncatalog app and the app is deployed. The IP addresses and the domain stay; every file, app and the\nsnapshot on the virtual machine are removed and cannot be restored. Also works for the app it already runs.\n\nReturns the recreate action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
-        "operationId": "managed-apps_changeVirtualMachineApplicationV1",
+        "operationId": "managed-apps_recreateVirtualMachineWithApplicationV1",
         "parameters": [
           {
             "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -15456,9 +15735,9 @@
         "tags": [
           "Managed Apps: Virtual machines"
         ],
-        "summary": "Reboot virtual machine",
+        "summary": "Restart virtual machine without shutdown",
         "description": "Restart a Managed apps virtual machine. This is a hard restart: the apps on it are not shut down first,\nso work they have not saved is lost. A stopped virtual machine is started.\n\nReturns the restart action. Follow it with its ID until it reaches `success` or `error`.",
-        "operationId": "managed-apps_rebootVirtualMachineV1",
+        "operationId": "managed-apps_restartVirtualMachineWithoutShutdownV1",
         "parameters": [
           {
             "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
@@ -20517,67 +20796,6 @@
         }
       }
     },
-    "/api/vps/v1/virtual-machines/{virtualMachineId}/metrics": {
-      "get": {
-        "tags": [
-          "VPS: Virtual machine"
-        ],
-        "summary": "Get metrics",
-        "description": "Deprecated: use `GET /api/vps/v2/virtual-machines/{virtualMachineId}/metrics` instead.\n\nRetrieve historical metrics for a specified virtual machine.\n\nIt includes the following metrics: \n- CPU usage\n- Memory usage\n- Disk usage\n- Network usage\n- Uptime\n\nUse this endpoint to monitor VPS performance and resource utilization over time.",
-        "operationId": "VPS_getMetricsV1",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/virtualMachineId"
-          },
-          {
-            "name": "date_from",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "default": null,
-              "example": "2025-05-01T00:00:00Z"
-            }
-          },
-          {
-            "name": "date_to",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "default": null,
-              "example": "2025-06-01T00:00:00Z"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsCollection"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-          },
-          "422": {
-            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/Common.Response.ErrorResponse"
-          }
-        },
-        "deprecated": true,
-        "x-scalar-ignore": true,
-        "x-optic-ignore-example": true
-      }
-    },
     "/api/vps/v1/virtual-machines/{virtualMachineId}/nameservers": {
       "put": {
         "tags": [
@@ -21458,7 +21676,7 @@
           "WordPress: Installations"
         ],
         "summary": "Check if WordPress installations are valid",
-        "description": "Check whether one or more WordPress installations are valid and working\ncorrectly. Detects broken installations caused by missing files, broken\nplugins, themes and similar issues.\n\nProvide the WordPress installation (software) identifiers in the body. They\ncan be obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield).",
+        "description": "Check whether one or more WordPress installations are valid. An installation\nis valid when WordPress core is intact: its files are present and WordPress\nloads with plugins and themes skipped.\n\nAn error in a plugin or theme does not make an installation invalid, so a\nwebsite that answers with an error can still be valid. To look for such an\nerror, read the website's error log with\nGET /api/hosting/v1/accounts/{username}/websites/{domain}/error-logs.\n\nProvide the WordPress installation (software) identifiers in the body. They\ncan be obtained from GET /api/hosting/v1/wordpress/installations (the `id`\nfield).",
         "operationId": "hosting_checkIfWordPressInstallationsAreValidV1",
         "parameters": [
           {
@@ -21765,6 +21983,45 @@
         }
       }
     },
+    "/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset": {
+      "post": {
+        "tags": [
+          "WordPress: Installations"
+        ],
+        "summary": "Reset WordPress site URL",
+        "description": "Resets the site URL of the WordPress installation: `site_url` and `home` are set to the\ndomain and directory the installation is registered on. Use it when the site still links to\nanother domain, for example after a domain change or a migration. It cannot be undone, so do\nnot reset a site that is deliberately served from another domain. A disabled (suspended)\naccount is refused.\n\nWhen the old address is on another domain, it is also replaced across the database of the\nsite. When the old address is on the domain of the installation and only its directory\ndiffers, the database content is left as it is. Nothing changes when neither of the two\nvalues is a valid URL.\n\nThe request is accepted and the reset runs afterwards; no result is returned. Confirm it\nafter a minute or two with GET /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url:\n`site_url` and `home` then hold the domain and directory of the installation. If they have\nnot changed after a few minutes, the reset did not apply and can be run again. That\noperation confirms the two values only: the database content is replaced after them and the\noutcome of that replacement is not reported.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom GET /api/hosting/v1/wordpress/installations (the `id` field).",
+        "operationId": "hosting_resetWordPressSiteURLV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/software_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/hosting/v1/accounts/{username}/wordpress/{software}/jwt-token": {
       "get": {
         "tags": [
@@ -21788,6 +22045,42 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WordPress.V1.Installations.JwtTokenResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url": {
+      "get": {
+        "tags": [
+          "WordPress: Installations"
+        ],
+        "summary": "Show WordPress site URL",
+        "description": "Returns the addresses the WordPress installation is set to use: `site_url` and `home`.\nCompare both with the domain of the installation to find one that still points to another\ndomain, for example after a domain change or a migration. Such an installation can be reset\nwith POST /api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset.\n\nProvide the WordPress installation (software) identifier in the path. It can be obtained\nfrom GET /api/hosting/v1/wordpress/installations (the `id` field).",
+        "operationId": "hosting_showWordPressSiteURLV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "$ref": "#/components/parameters/software_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordPress.V1.Installations.SiteUrlResource"
                 }
               }
             }
@@ -24391,10 +24684,105 @@
                     "CAA"
                   ],
                   "example": "A"
+                },
+                "content": {
+                  "description": "Value of the one record to delete, as returned by the zone records list.\nWhen omitted, every record with this name and type is deleted.\nWhen no record has this value, nothing is deleted and the response is `404`.\nWhen another value of this name and type is disabled, nothing is deleted\nand the response is `409`.",
+                  "type": "string",
+                  "example": "192.0.2.1"
                 }
               },
               "type": "object"
             }
+          }
+        },
+        "type": "object"
+      },
+      "DNS.V1.Zone.Record.StoreRequest": {
+        "required": [
+          "name",
+          "type",
+          "content"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name of the record: `@` for the domain itself, or a subdomain such as `www`. The full name (`www.example.com`) also works",
+            "type": "string",
+            "example": "@"
+          },
+          "type": {
+            "description": "Type of the record",
+            "type": "string",
+            "enum": [
+              "A",
+              "AAAA",
+              "CNAME",
+              "ALIAS",
+              "MX",
+              "TXT",
+              "NS",
+              "SOA",
+              "SRV",
+              "CAA"
+            ],
+            "example": "TXT"
+          },
+          "content": {
+            "description": "Value of the record to add, e.g. an IP address for `A` or the text for `TXT`",
+            "type": "string",
+            "example": "google-site-verification=abc123"
+          },
+          "ttl": {
+            "description": "TTL (Time-To-Live) in seconds for every value of this name and type. Kept when omitted",
+            "type": "integer",
+            "example": 3600
+          }
+        },
+        "type": "object"
+      },
+      "DNS.V1.Zone.Record.UpdateRequest": {
+        "required": [
+          "name",
+          "type",
+          "content",
+          "new_content"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name of the record: `@` for the domain itself, or a subdomain such as `www`",
+            "type": "string",
+            "example": "@"
+          },
+          "type": {
+            "description": "Type of the record",
+            "type": "string",
+            "enum": [
+              "A",
+              "AAAA",
+              "CNAME",
+              "ALIAS",
+              "MX",
+              "TXT",
+              "NS",
+              "SOA",
+              "SRV",
+              "CAA"
+            ],
+            "example": "TXT"
+          },
+          "content": {
+            "description": "Current value of the one record to change, as returned by the zone records list",
+            "type": "string",
+            "example": "google-site-verification=abc123"
+          },
+          "new_content": {
+            "description": "Value that replaces `content`",
+            "type": "string",
+            "example": "google-site-verification=def456"
+          },
+          "ttl": {
+            "description": "TTL (Time-To-Live) in seconds for every value of this name and type. Kept when omitted",
+            "type": "integer",
+            "example": 3600
           }
         },
         "type": "object"
@@ -29267,7 +29655,7 @@
         ],
         "properties": {
           "software_ids": {
-            "description": "WordPress installation (software) identifiers to validate.",
+            "description": "WordPress installation (software) identifiers to check.",
             "type": "array",
             "items": {
               "description": "Software identifier",
@@ -29282,7 +29670,7 @@
             ]
           },
           "force": {
-            "description": "Force fresh validation without cache. Preferable for troubleshooting purposes.",
+            "description": "Run a fresh check of WordPress core instead of using the cached result. Set to true when\ntroubleshooting, because the cached result can be outdated.",
             "type": "boolean",
             "default": false,
             "example": false
@@ -36340,6 +36728,62 @@
         },
         "type": "object"
       },
+      "Hosting.V1.Backups.BackupSnapshotCollection": {
+        "description": "Array of [`Hosting.V1.Backups.BackupSnapshotResource`](#model/hostingv1backupsbackupsnapshotresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Hosting.V1.Backups.BackupSnapshotResource"
+        }
+      },
+      "Hosting.V1.Backups.BackupSnapshotResource": {
+        "description": "One snapshot of an account backup: the files of the account or one database.",
+        "required": [
+          "name",
+          "type",
+          "origin",
+          "created_at",
+          "size_bytes"
+        ],
+        "properties": {
+          "name": {
+            "description": "Snapshot file name. For a `databases` snapshot it starts with the database name.",
+            "type": "string",
+            "example": "u123456789_wp.20261104194506.sql.gz"
+          },
+          "type": {
+            "description": "What the snapshot holds: `files` (the files of the account) or `databases` (one database)",
+            "type": "string",
+            "enum": [
+              "files",
+              "databases"
+            ],
+            "example": "databases"
+          },
+          "origin": {
+            "description": "Whether the backup of the snapshot was made on schedule or requested manually",
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "manual"
+            ],
+            "example": "scheduled"
+          },
+          "created_at": {
+            "description": "When the snapshot was taken",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-04T19:45:06Z"
+          },
+          "size_bytes": {
+            "description": "Size of the data the snapshot was taken from, in bytes; `null` when it is zero or not known",
+            "type": "integer",
+            "format": "int64",
+            "example": 52428800,
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
       "Hosting.V1.Cache.CacheStatusResource": {
         "required": [
           "is_enabled",
@@ -37542,6 +37986,192 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-10-23T10:15:42Z"
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Malware.MalwareFileCollection": {
+        "description": "Array of [`Hosting.V1.Malware.MalwareFileResource`](#model/hostingv1malwaremalwarefileresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Hosting.V1.Malware.MalwareFileResource"
+        }
+      },
+      "Hosting.V1.Malware.MalwareFileResource": {
+        "description": "A file or database content the malware scanner detected.",
+        "required": [
+          "file_name",
+          "file_path",
+          "size_bytes",
+          "classification",
+          "status",
+          "detected_at",
+          "quarantined_at",
+          "cleaned_at",
+          "deleted_at",
+          "resource_type",
+          "database_name"
+        ],
+        "properties": {
+          "file_name": {
+            "description": "Name of the file. For a database detection, the name of the website directory.",
+            "type": "string",
+            "example": "wp-cache.php"
+          },
+          "file_path": {
+            "description": "Absolute path of the file on the server. For a database detection, the directory of the\nwebsite that uses the database.",
+            "type": "string",
+            "example": "/home/u123456789/domains/example.com/public_html/wp-content/wp-cache.php"
+          },
+          "size_bytes": {
+            "description": "Size of the file in bytes, 0 when it is not known",
+            "type": "integer",
+            "format": "int64",
+            "example": 1024
+          },
+          "classification": {
+            "description": "Kind of detection, as the scanner reports it. Known values: `malicious` (the whole file is\nmalware), `compromised` (a legitimate file with injected malicious code). Empty when it is\nnot known yet.",
+            "type": "string",
+            "example": "malicious"
+          },
+          "status": {
+            "description": "What happened to the detection, as the scanner reports it. Known values: `detected` (still\nin place, not removed or cleaned yet), `quarantined` (the scanner removed the file from the\nwebsite), `cleaned` (the scanner removed the malicious code and kept the file), `deleted`\n(the file was deleted), `logging` (the detection was only recorded and the file left in\nplace), `already_removed` (the file was gone before the scanner could act on it).",
+            "type": "string",
+            "example": "quarantined",
+            "nullable": true
+          },
+          "detected_at": {
+            "description": "When the detection was made",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-24T05:59:18Z"
+          },
+          "quarantined_at": {
+            "description": "When the file was quarantined, `null` when it was not",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-24T06:00:02Z",
+            "nullable": true
+          },
+          "cleaned_at": {
+            "description": "When the malicious code was removed from the file, `null` when it was not",
+            "type": "string",
+            "format": "date-time",
+            "example": null,
+            "nullable": true
+          },
+          "deleted_at": {
+            "description": "When the file was deleted, `null` when it was not",
+            "type": "string",
+            "format": "date-time",
+            "example": null,
+            "nullable": true
+          },
+          "resource_type": {
+            "description": "Where the malware was found: `file` (a file on disk) or `db` (content of a website database,\nnamed in `database_name`)",
+            "type": "string",
+            "enum": [
+              "file",
+              "db"
+            ],
+            "example": "file"
+          },
+          "database_name": {
+            "description": "Database the malware was found in, `null` for a file",
+            "type": "string",
+            "example": null,
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Malware.MalwareOverviewResource": {
+        "description": "Malware scan overview of a hosting account.",
+        "required": [
+          "malware_service",
+          "active_protection",
+          "last_reported_status",
+          "scan_status",
+          "malicious",
+          "malicious_non_remediated",
+          "compromised",
+          "compromised_non_remediated",
+          "first_detected_at",
+          "latest_discovery",
+          "last_scan_start",
+          "last_scan_end"
+        ],
+        "properties": {
+          "malware_service": {
+            "description": "Malware scanner of the server the account is on. Known values: `monarx`, `imunify`. `null`\nwhen it is not known.",
+            "type": "string",
+            "example": "monarx",
+            "nullable": true
+          },
+          "active_protection": {
+            "description": "Whether the scanner protects the account in real time, as the scanner reports it. Known\nvalue: `enabled`. `null` when the scanner reports nothing for the server.",
+            "type": "string",
+            "example": "enabled",
+            "nullable": true
+          },
+          "last_reported_status": {
+            "description": "State the scanner last reported about itself. Known values: `good` (monarx), `enabled`\n(imunify). `null` when the scanner reports nothing for the server.",
+            "type": "string",
+            "example": "good",
+            "nullable": true
+          },
+          "scan_status": {
+            "description": "What the scanner is doing now. Known value: `idle`. `null` when the scanner reports nothing\nfor the server.",
+            "type": "string",
+            "example": "idle",
+            "nullable": true
+          },
+          "malicious": {
+            "description": "Number of detections classified as malicious: the whole file is malware. When\n`malware_service` is `imunify`, only the last 30 days are counted.",
+            "type": "integer",
+            "example": 12
+          },
+          "malicious_non_remediated": {
+            "description": "Number of malicious detections the scanner has not removed or cleaned yet",
+            "type": "integer",
+            "example": 2
+          },
+          "compromised": {
+            "description": "Number of detections classified as compromised: a legitimate file with injected malicious\ncode. When `malware_service` is `imunify`, only the last 30 days are counted.",
+            "type": "integer",
+            "example": 3
+          },
+          "compromised_non_remediated": {
+            "description": "Number of compromised detections the scanner has not cleaned yet. Always 0 when\n`malware_service` is `imunify`.",
+            "type": "integer",
+            "example": 0
+          },
+          "first_detected_at": {
+            "description": "When the oldest detection on the account was made, `null` when there is none. When\n`malware_service` is `imunify`, only the last 30 days are covered.",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-15T21:50:47Z",
+            "nullable": true
+          },
+          "latest_discovery": {
+            "description": "When the newest detection was made, in the format the scanner reports it in, which can\ndiffer from the other times. `null` when there is none or when `malware_service` is\n`imunify`.",
+            "type": "string",
+            "example": "2026-11-24T05:59:18.132Z",
+            "nullable": true
+          },
+          "last_scan_start": {
+            "description": "When the last scan started. `null` when not known or when `malware_service` is `imunify`.",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-24T03:11:47Z",
+            "nullable": true
+          },
+          "last_scan_end": {
+            "description": "When the last scan ended. `null` when not known. When `malware_service` is `imunify` it is\nan approximate recent time, not the end of one scan.",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-24T05:56:16Z",
+            "nullable": true
           }
         },
         "type": "object"
@@ -38957,6 +39587,24 @@
             "type": "string",
             "example": "Max attempts to retry were reached",
             "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Websites.ErrorLogsResource": {
+        "required": [
+          "logs"
+        ],
+        "properties": {
+          "logs": {
+            "description": "Lines of the website error log as the web server wrote them, most recent last. Empty when\nnothing is logged.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "2026-12-01 10:15:02.123456 [NOTICE] [1234] [T0] [203.0.113.7:51234:HTTP2-1#example.com] [STDERR] PHP Fatal error:  Uncaught Error: Call to undefined function get_header() in /home/u123456789/domains/example.com/public_html/index.php:3"
+            ]
           }
         },
         "type": "object"
@@ -44010,124 +44658,6 @@
         },
         "type": "object"
       },
-      "VPS.V1.Metrics.MetricsCollection": {
-        "properties": {
-          "cpu_usage": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-              }
-            ],
-            "nullable": true,
-            "description": "CPU usage in percentage, 0 - 100%",
-            "type": "object",
-            "example": {
-              "unit": "%",
-              "usage": {
-                "1742269632": 1.45
-              }
-            }
-          },
-          "ram_usage": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-              }
-            ],
-            "nullable": true,
-            "description": "RAM usage in bytes",
-            "type": "object",
-            "example": {
-              "unit": "bytes",
-              "usage": {
-                "1742269632": 554176512
-              }
-            }
-          },
-          "disk_space": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-              }
-            ],
-            "nullable": true,
-            "description": "Disk space usage in bytes",
-            "type": "object",
-            "example": {
-              "unit": "bytes",
-              "usage": {
-                "1742269632": 2620018688
-              }
-            }
-          },
-          "outgoing_traffic": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-              }
-            ],
-            "nullable": true,
-            "description": "Outgoing traffic in bytes",
-            "type": "object",
-            "example": {
-              "unit": "bytes",
-              "usage": {
-                "1742269632": 784800
-              }
-            }
-          },
-          "incoming_traffic": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-              }
-            ],
-            "nullable": true,
-            "description": "Incoming traffic in bytes",
-            "type": "object",
-            "example": {
-              "unit": "bytes",
-              "usage": {
-                "1742269632": 8978400
-              }
-            }
-          },
-          "uptime": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/VPS.V1.Metrics.MetricsResource"
-              }
-            ],
-            "nullable": true,
-            "description": "Uptime in milliseconds",
-            "type": "object",
-            "example": {
-              "unit": "milliseconds",
-              "usage": {
-                "1742269632": 455248
-              }
-            }
-          }
-        },
-        "type": "object"
-      },
-      "VPS.V1.Metrics.MetricsResource": {
-        "properties": {
-          "unit": {
-            "description": "Measurement unit",
-            "type": "string",
-            "example": "measurement-unit"
-          },
-          "usage": {
-            "description": "Object, containing UNIX timestamps as a key and measurement as a value.",
-            "type": "object",
-            "example": {
-              "timestamp": 123
-            }
-          }
-        },
-        "type": "object"
-      },
       "VPS.V1.PostInstallScript.PostInstallScriptCollection": {
         "description": "Array of [`VPS.V1.PostInstallScript.PostInstallScriptResource`](#model/vpsv1postinstallscriptpostinstallscriptresource)",
         "type": "array",
@@ -44819,7 +45349,7 @@
             "example": "123"
           },
           "is_valid": {
-            "description": "Whether the WordPress installation is valid and working correctly",
+            "description": "Whether WordPress core is intact: its files are present and WordPress loads with plugins and themes\nskipped. An error in a plugin or theme does not make it false.",
             "type": "boolean",
             "example": true
           }
@@ -44849,6 +45379,28 @@
             "description": "MCP (Model Context Protocol) endpoint URL for the WordPress installation, or null when not provided",
             "type": "string",
             "example": "https://example.com/wp-json/hostinger/mcp",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "WordPress.V1.Installations.SiteUrlResource": {
+        "description": "Addresses a WordPress installation is set to use.",
+        "required": [
+          "site_url",
+          "home"
+        ],
+        "properties": {
+          "site_url": {
+            "description": "Address the WordPress core files are served from (the `siteurl` option). `null` when the\noption holds no valid URL.",
+            "type": "string",
+            "example": "https://example.com",
+            "nullable": true
+          },
+          "home": {
+            "description": "Address visitors open the site at (the `home` option). `null` when the option holds no valid\nURL.",
+            "type": "string",
+            "example": "https://example.com",
             "nullable": true
           }
         },
@@ -46080,6 +46632,29 @@
           "nullable": true
         }
       },
+      "hosting_backup_snapshot_types": {
+        "name": "types",
+        "in": "query",
+        "description": "Filter by snapshot type, e.g. files,databases. Accepts a comma-separated list. When omitted, snapshots of every type are listed.",
+        "required": false,
+        "style": "form",
+        "explode": false,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "files",
+              "databases"
+            ]
+          },
+          "example": [
+            "files",
+            "databases"
+          ],
+          "nullable": true
+        }
+      },
       "build_uuid_path": {
         "name": "uuid",
         "in": "path",
@@ -46165,6 +46740,19 @@
           "type": "boolean",
           "example": true,
           "nullable": true
+        }
+      },
+      "hosting_error_logs_limit": {
+        "name": "limit",
+        "in": "query",
+        "description": "How many of the most recent lines to return.",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "default": 100,
+          "maximum": 1000,
+          "minimum": 1,
+          "example": 100
         }
       },
       "generation_id_path": {
@@ -46265,6 +46853,56 @@
           "type": "string",
           "format": "uuid",
           "example": "01920f3e-7c4b-7a1e-9f3d-2b6c8e4a1d57"
+        }
+      },
+      "hosting_malware_file_domain": {
+        "name": "domain",
+        "in": "query",
+        "description": "List only detections in the directory of this website of the account",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "example.com",
+          "nullable": true
+        }
+      },
+      "hosting_malware_file_from": {
+        "name": "from",
+        "in": "query",
+        "description": "List detections made at or after this time: ISO 8601 with whole seconds and `Z` or a UTC offset,\ne.g. 2026-12-01T00:00:00Z or 2026-12-01T02:00:00+02:00",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "2026-12-01T00:00:00Z",
+          "nullable": true
+        }
+      },
+      "hosting_malware_file_status": {
+        "name": "status",
+        "in": "query",
+        "description": "List only detections in this status: `detected` (still in place, not removed or cleaned yet),\n`quarantined` (the scanner removed the file from the website), `cleaned` (the scanner removed the\nmalicious code and kept the file) or `already_removed` (the file was gone before the scanner could\nact on it).",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "detected",
+            "quarantined",
+            "cleaned",
+            "already_removed"
+          ],
+          "example": "detected",
+          "nullable": true
+        }
+      },
+      "hosting_malware_file_to": {
+        "name": "to",
+        "in": "query",
+        "description": "List detections made at or before this time, in the format of `from` and not before it",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "2026-12-05T23:59:59Z",
+          "nullable": true
         }
       },
       "order_id": {
@@ -47625,6 +48263,12 @@
       "x-parent": "Hosting"
     },
     {
+      "name": "Hosting: Malware",
+      "description": "Malware scan results of Web and Cloud hosting accounts. This\ncategory shows the scan overview of an account and lists the\nfiles and database content the scanner detected.",
+      "x-displayName": "Malware",
+      "x-parent": "Hosting"
+    },
+    {
       "name": "Hosting: NodeJS",
       "description": "Hosting: NodeJS",
       "x-displayName": "NodeJS",
@@ -48001,7 +48645,7 @@
     },
     {
       "name": "Managed Apps: Virtual machines",
-      "description": "View, set up, power on and reboot the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand change the app they run. Each virtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
+      "description": "View, set up, power on and restart the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand recreate them to change the app they run. Each virtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
       "x-displayName": "Virtual machines",
       "x-parent": "Managed Apps"
     },
@@ -48037,7 +48681,7 @@
     },
     {
       "name": "Managed Apps: Firewalls",
-      "description": "Control which inbound traffic reaches a Managed apps virtual\nmachine: create its firewall, add, edit and remove allow rules,\nand enable, disable, sync or remove the firewall.",
+      "description": "Control which inbound traffic reaches a Managed apps virtual\nmachine: create its firewall, add, edit and remove allow rules,\nand activate, deactivate, sync or remove the firewall.",
       "x-displayName": "Firewalls",
       "x-parent": "Managed Apps"
     },
@@ -48186,6 +48830,7 @@
         "Hosting: Git",
         "Hosting: Headless",
         "Hosting: Jobs",
+        "Hosting: Malware",
         "Hosting: NodeJS",
         "Hosting: Orders",
         "Hosting: PHP",
