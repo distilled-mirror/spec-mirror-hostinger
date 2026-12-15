@@ -8,7 +8,7 @@
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "8.7.3",
+    "version": "8.9.3",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -2183,7 +2183,7 @@
           "Billing: Orders"
         ],
         "summary": "Create purchase order",
-        "description": "Create a purchase order for any Hostinger product.\n\nThis unified endpoint places an order for one or more catalog items and\nworks across all Hostinger products, leveraging the existing billing\ninfrastructure. Use the [catalog endpoint](#tag/billing-catalog) to look\nup the `item_id` values available for purchase.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the order will\ncomplete asynchronously once the payment is confirmed.\n\nThis endpoint only places the order. Product-specific provisioning\n(e.g. VPS setup or domain registration) is not performed here — once the\norder completes, use the relevant product endpoints or\n[hPanel](https://hpanel.hostinger.com/) to finalize setup.\n\nUse this endpoint to purchase any product available in the catalog.",
+        "description": "Create a purchase order for any Hostinger product.\n\nThis unified endpoint places an order for one or more catalog items and\nworks across all Hostinger products, leveraging the existing billing\ninfrastructure. Use the [catalog endpoint](#tag/billing-catalog) to look\nup the `item_id` values available for purchase.\n\nDomain registration items need the domain name in `metadata.domain`. Once the order\ncompletes, register the domain with `Complete domain setup`.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the order will\ncomplete asynchronously once the payment is confirmed.\n\nThis endpoint only places the order. Product-specific provisioning\n(e.g. VPS setup or domain registration) is not performed here — once the\norder completes, use the relevant product endpoints or\n[hPanel](https://hpanel.hostinger.com/) to finalize setup.\n\nUse this endpoint to purchase any product available in the catalog.",
         "operationId": "billing_createPurchaseOrderV1",
         "requestBody": {
           "required": true,
@@ -13028,7 +13028,7 @@
           "Hosting: NodeJS"
         ],
         "summary": "Get Node.js runtime logs",
-        "description": "Returns the Node.js application's runtime console log entries, oldest first, each with\ntimestamp, level and message. On the first call optionally send `period` (`1h`, `1d`, `1w`\nor `1m`; the last day is returned when it is omitted), `levels` and `limit` (1-5000, default\n1000); when more entries match than `limit`, the newest are kept.\n\nTo poll for new entries send `total_lines + 1` from the previous response as `from_line`\nand omit `period`; `period` and `from_line` cannot be combined. Lines that are not JSON\nwith a timestamp, level and message are skipped, so `logs` may hold fewer than `limit`\nentries while `total_lines` counts every raw line. Entries with a timestamp before\n`last_deployed_at` belong to the previous deployment. Returns an empty `logs` list when\nthe application has not written a log file yet.",
+        "description": "Returns the Node.js application's runtime console log entries, oldest first, each with\ntimestamp, level and message. On the first call optionally send `period` (`1h`, `3h`, `6h`,\n`12h`, `1d`, `1w` or `1m`; the last day is returned when it is omitted), `levels` and `limit`\n(1-5000, default 1000); when more entries match than `limit`, the newest are kept.\n\nTo poll for new entries send `total_lines + 1` from the previous response as `from_line`\nand omit `period`; `period` and `from_line` cannot be combined. Lines that are not JSON\nwith a timestamp, level and message are skipped, so `logs` may hold fewer than `limit`\nentries while `total_lines` counts every raw line. Entries with a timestamp before\n`last_deployed_at` belong to the previous deployment. Returns an empty `logs` list when\nthe application has not written a log file yet.",
         "operationId": "hosting_getNode.jsRuntimeLogsV1",
         "parameters": [
           {
@@ -13040,12 +13040,15 @@
           {
             "name": "period",
             "in": "query",
-            "description": "Time window for the first fetch: `1h`, `1d`, `1w` or `1m`. Optional: when neither `period`\nnor `from_line` is sent, `1d` is used. Cannot be combined with `from_line`.",
+            "description": "Time window for the first fetch: `1h`, `3h`, `6h`, `12h`, `1d`, `1w` or `1m`. Optional: when\nneither `period` nor `from_line` is sent, `1d` is used. Cannot be combined with `from_line`.",
             "required": false,
             "schema": {
               "type": "string",
               "enum": [
                 "1h",
+                "3h",
+                "6h",
+                "12h",
                 "1d",
                 "1w",
                 "1m"
@@ -13360,7 +13363,7 @@
           "Hosting: Websites"
         ],
         "summary": "Start website setup",
-        "description": "Starts a website setup on a Web or Cloud hosting order and returns the created setup\nright away; the website itself is provisioned asynchronously. Poll the list website\nsetups endpoint (`hosting_websites_list-setups`) with the `domain` filter every 10 to 15\nseconds and wait for `status: completed` before uploading files, deploying or creating\ndatabases.\n\nOmit `type` for an empty website. `type: wordpress` installs WordPress in the website\nroot with the admin user, email and password from `wordpress`, the domain as the site\ntitle, and `en_US` when `wordpress.language` is omitted. The headless types\n(`headless_empty`, `headless_wordpress`, `headless_ecommerce`, `headless_pocketbase`)\ncreate a headless website; `headless_wordpress` additionally installs WordPress into the\n`cms` directory of the website root with generated credentials. `headless_pocketbase`\nmarks the website as a headless PocketBase website but installs nothing: create its\nPocketBase backend with `Create PocketBase backend`\n(`POST /api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase`) once the setup\nis `completed`. `headless_empty` installs nothing either: WordPress can be added later\nthrough `POST /api/hosting/v1/accounts/{username}/wordpress/installations`\n(`wordpress_installations_install`) with `type: headless`, or a PocketBase backend through\nthe same PocketBase endpoint.\n\nOmit `domain` to set the website up on a generated temporary free subdomain; the created\nsetup returns it as `domain`. REST clients that need to know the free subdomain before the\ncall, so a timed-out call can be looked up and retried on the same domain, can generate\none through `POST /api/hosting/v1/domains/free-subdomains` and send it as `domain`. It is\naccepted for 24 hours, only from the client that generated it.\n\nWhen the order has no hosting account yet, the setup creates one first, in the datacenter\ngiven by `datacenter_code` or the order's default datacenter when it is omitted.\nReturns 404 when the order does not exist or is not accessible to the authenticated\nclient, and 409 with a `Retry-After` header while a setup for the same domain is still\nrunning.",
+        "description": "Starts a website setup on a Web or Cloud hosting order and returns the created setup\nright away; the website itself is provisioned asynchronously. Poll the list website\nsetups endpoint (`hosting_websites_list-setups`) with the `domain` filter every 10 to 15\nseconds and wait for `status: completed` before uploading files, deploying or creating\ndatabases.\n\nOmit `type` for an empty website. `type: wordpress` installs WordPress in the website\nroot with the admin user, email and password from `wordpress`, the domain as the site\ntitle, and `en_US` when `wordpress.language` is omitted. The headless types\n(`headless_empty`, `headless_wordpress`, `headless_ecommerce`, `headless_pocketbase`)\ncreate a headless website; `headless_wordpress` additionally installs WordPress into the\n`cms` directory of the website root with generated credentials. `headless_pocketbase`\nmarks the website as a headless PocketBase website but installs nothing: create its\nPocketBase backend with `Create PocketBase backend`\n(`POST /api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase`) once the setup\nis `completed`. `headless_empty` installs nothing either: WordPress can be added later\nthrough `POST /api/hosting/v1/accounts/{username}/wordpress/installations`\n(`wordpress_installations_install`) with `type: headless`, or a PocketBase backend through\nthe same PocketBase endpoint.\n\nOmit `domain` to set the website up on a generated temporary free subdomain; the created\nsetup returns it as `domain`. REST clients that need to know the free subdomain before the\ncall, so a timed-out call can be looked up and retried on the same domain, can generate\none through `POST /api/hosting/v1/domains/free-subdomains` and send it as `domain`. It is\naccepted for 24 hours, only from the client that generated it.\n\nWhen the order has no hosting account yet, the setup creates one first, in the datacenter\ngiven by `datacenter_code` or the order's default datacenter when it is omitted.\nReturns 404 when the order does not exist or is not accessible to the authenticated\nclient, and 409 with a `Retry-After` header while a setup for the same domain is still\nrunning.\n\nReturns 422 `Website limit reached` when every website slot of the order's plan is taken,\nsetups in progress included; the message names the plan, its limit and how many are in\nuse. List the websites (`GET /api/hosting/v1/websites`, `hosting_websites_list`) and ask\nthe user whether to delete one they no longer need or to upgrade the plan. Never delete a\nwebsite without the user's explicit consent.",
         "operationId": "hosting_startWebsiteSetupV1",
         "parameters": [
           {
@@ -18413,7 +18416,7 @@
           "Managed Apps: Virtual machines"
         ],
         "summary": "Setup virtual machine",
-        "description": "Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center with a catalog app.\nThe virtual machine is created first and the app is deployed once it is running; settings the catalog\ngenerates are filled in, and the time zone comes from the data center.\n\nReturns the create action. Follow it with its ID until it reaches `success` or `error`; the app deploy\nruns as a second action after it, listed in the virtual machine's actions.",
+        "description": "Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center. With a catalog\napp, the app is deployed once the virtual machine is running, settings the catalog generates are filled in,\nand the time zone comes from the data center.\n\nLeave `catalog_application_id` out to get a virtual machine running Debian 13 with Docker and no app, to use\nover SSH; `environment` is refused without it. A catalog app can be deployed onto it later.\n\nReturns the create action. Follow it with its ID until it reaches `success` or `error`; when an app is\ngiven, the app deploy runs as a second action after it, listed in the virtual machine's actions.",
         "operationId": "managed-apps_setupVirtualMachineV1",
         "parameters": [
           {
@@ -20813,7 +20816,7 @@
           "Reach: Profiles"
         ],
         "summary": "Get connected sending domain",
-        "description": "Get the sending domain connected to the profile, its verification status and any suspended\nsender addresses.\n\nCampaigns only go out once a domain is connected and active, so this is the cheapest way to\ncheck that precondition before building one. A profile with no domain connected returns the\nsame shape with every field set to `null`. For the individual MX, SPF, DKIM and DMARC records\nbehind the status, use the DNS status endpoint.",
+        "description": "Get the sending domain connected to the profile, its verification status and any suspended\nsender addresses.\n\nCampaigns only go out once a domain is connected and active, so this is the cheapest way to\ncheck that precondition before building one. A profile with no domain connected returns the\nsame shape with every field set to `null`. For the individual MX, SPF, DKIM and DMARC records\nbehind the status, use the DNS status endpoint. A domain still waiting for ownership\nverification is not connected yet; the domain verifications endpoint lists its TXT record.",
         "operationId": "reach_getConnectedSendingDomainV1",
         "parameters": [
           {
@@ -20844,7 +20847,7 @@
           "Reach: Profiles"
         ],
         "summary": "Connect sending domain",
-        "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`;\ncomplete the verification in Reach, then retry. Returns `409`\n(`CONNECTED_TO_ANOTHER_PROFILE`) when another of the customer's profiles has the domain - to\nmove it, delete it from that profile first. Returns `422` when this profile already has a\ndomain, another customer has it, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
+        "description": "Connect a sending domain to the profile so emails can be sent from addresses on it.\n\nConnecting does not make the domain ready to send: check the DNS status endpoint next for\nrecords that are still missing. A domain the account owns or has already verified connects\nimmediately. Any other domain starts a TXT ownership verification and returns `409`; the\ndomain verifications endpoint lists the TXT record to add, and once the domain is listed there\nas verified, retry. Returns `409`\n(`CONNECTED_TO_ANOTHER_PROFILE`) when another of the customer's profiles has the domain - to\nmove it, delete it from that profile first. Returns `422` when this profile already has a\ndomain, another customer has it, the domain is blocked, or its ownership cannot be verified.\nAn already connected domain is never replaced; to send from one of its subdomains, update the\nsending domain instead.\n\nOn success the sender address of draft and scheduled campaigns, and of published automation\nand double opt-in emails, moves onto the new domain in the background, keeping the part\nbefore the `@`.",
         "operationId": "reach_connectSendingDomainV1",
         "parameters": [
           {
@@ -20891,7 +20894,7 @@
           "Reach: Profiles"
         ],
         "summary": "Delete sending domain",
-        "description": "Disconnect the sending domain from the profile.\n\nThe domain record is removed, so the profile has no sending domain afterwards and campaigns\ncannot be sent until a domain is connected again. Sender addresses already stored on\ncampaigns, automations and settings are left untouched and keep pointing at the removed\ndomain. A domain that is not connected to the profile also succeeds, so success is not proof\nthat anything was deleted. DNS records at the DNS provider are not removed. To switch\ndomains, delete this one and connect the new one. Confirm the domain with the customer\nbefore calling.",
+        "description": "Disconnect the sending domain from the profile.\n\nThe domain record is removed, so the profile has no sending domain afterwards and campaigns\ncannot be sent until a domain is connected again. Sender addresses already stored on\ncampaigns, automations and settings are left untouched and keep pointing at the removed\ndomain. A domain that is not connected to the profile also succeeds, so success is not proof\nthat anything was deleted. DNS records at the DNS provider are not removed. To switch\ndomains, delete this one and connect the new one; to send from a subdomain of the same domain,\nupdate the sending domain instead. Confirm the domain with the customer\nbefore calling.",
         "operationId": "reach_deleteSendingDomainV1",
         "parameters": [
           {
@@ -20929,6 +20932,50 @@
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "Reach: Profiles"
+        ],
+        "summary": "Update sending domain",
+        "description": "Change which host campaigns are sent from, within the domain already connected to the profile.\n\n`domain` must be the connected domain itself or one of its subdomains, for example from\n`example.com` to `mail.example.com`, or back. Sending the current value changes nothing. It\ncannot switch to a different domain: disconnect the domain, then connect the new one.\n\nThe change applies at once to everything that sends: the sender address of draft and scheduled\ncampaigns, and of published automation and double opt-in emails, moves onto the new host in\nthe background, keeping the part before the `@`, and new DNS records are set up for it. Until\nthe customer adds the records the new host needs, scheduled campaigns and running automations\ncan fail the sending checks. Confirm the new host with the customer before calling, then check\nthe DNS status endpoint for the records to add. Calling it again with the previous host moves\neverything back.\n\nReturns `422` when no domain is connected (`DOMAIN_NOT_FOUND`), the connected domain is not\nactive (`DOMAIN_BLOCKED`), the new host is already connected elsewhere\n(`DOMAIN_ALREADY_EXISTS`), or it is outside the connected domain.",
+        "operationId": "reach_updateSendingDomainV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileUuid"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.UpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.SendingDomainResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
       }
     },
     "/api/reach/v1/profiles/{profileUuid}/domains/dns-status": {
@@ -20951,6 +20998,75 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.DnsStatusResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/reach/v1/profiles/{profileUuid}/domains/spf": {
+      "get": {
+        "tags": [
+          "Reach: Profiles"
+        ],
+        "summary": "Get sending domain SPF status",
+        "description": "Look up the live SPF record of the profile's connected sending domain and explain what is\nwrong with it.\n\nEvery `include` and `redirect` is followed. `is_valid` is `false` whenever `errors` is not\nempty; each error and warning is a machine `code` (for example `spf.multiple_records`,\n`spf.lookup_limit_exceeded`, `spf.include_no_record`) with the `params` needed to explain it,\nsuch as the offending domain. `total_lookups` counts the DNS lookups the record needs against\nthe SPF limit in `lookup_limit`, and `tree` is the expanded record, for pointing at the include\nthat causes a problem.\n\nUse it when the DNS status endpoint reports SPF as not valid, to explain why. The fix itself\nis the suggested SPF value from the DNS status, which replaces the current record. Returns\n`422` (`DOMAIN_NOT_FOUND`) when no domain is connected. Read-only: it changes no DNS record\nand does not check MX, DKIM or DMARC.",
+        "operationId": "reach_getSendingDomainSPFStatusV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileUuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.SpfStatusResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/reach/v1/profiles/{profileUuid}/domains/verifications": {
+      "get": {
+        "tags": [
+          "Reach: Profiles"
+        ],
+        "summary": "Get sending domain verifications",
+        "description": "List the domain ownership verifications of the customer's account, grouped into `pending` and\n`verified`.\n\nUse it after connecting a sending domain returned `409` because its ownership is not verified\nyet. For a pending domain, the customer adds a TXT record at the root of the domain (name `@`)\nwhose value is the `records` entry of the verification with `type` `TXT`; other verification\ntypes can be ignored. Once the domain is listed under `verified`, connect it again with the\nsame domain. DNS changes can take a while to propagate, so a domain still pending right after\nthe record was added may only need another check later. Verification works on the registrable\ndomain, so `mail.example.com` is listed as `example.com`.\n\nThe list covers the whole account, not only this profile, and is empty when the token's\naccess is limited to some of the account's services. It does not start a verification\n(connecting the domain does) and does not check the sending records; use the DNS status\nendpoint for those.",
+        "operationId": "reach_getSendingDomainVerificationsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileUuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.VerificationsResource"
                 }
               }
             }
@@ -27180,6 +27296,17 @@
                   "type": "integer",
                   "default": 1,
                   "example": 1
+                },
+                "metadata": {
+                  "description": "Item details the product needs to be ordered",
+                  "properties": {
+                    "domain": {
+                      "description": "Domain name, required for domain registration items",
+                      "type": "string",
+                      "example": "my-new-domain.tld"
+                    }
+                  },
+                  "type": "object"
                 }
               },
               "type": "object"
@@ -31138,8 +31265,7 @@
       },
       "ManagedApps.V1.VirtualMachine.SetupRequest": {
         "required": [
-          "data_center_id",
-          "catalog_application_id"
+          "data_center_id"
         ],
         "properties": {
           "data_center_id": {
@@ -31148,12 +31274,12 @@
             "example": 11
           },
           "catalog_application_id": {
-            "description": "Catalog app to deploy once the virtual machine is running",
+            "description": "Catalog app to deploy once the virtual machine is running. Leave it out for a virtual machine running Debian 13 with Docker and no app; a catalog app can be deployed onto it later",
             "type": "integer",
             "example": 6
           },
           "environment": {
-            "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs",
+            "description": ".env of the app, one KEY=value per line. A setting the catalog generates, such as an access key or the time zone, gets a value when it is left out; a required setting without a value, or a hidden secret copied from Get application settings, is refused. For n8n, N8N_INSTANCE_OWNER_EMAIL and N8N_INSTANCE_OWNER_PASSWORD create the owner account: the password is stored only as a hash, and both settings are removed once the app runs. Only with catalog_application_id",
             "type": "string",
             "maxLength": 8192,
             "example": "OPENCLAW_GATEWAY_TOKEN=4f9c2e",
@@ -32159,6 +32285,21 @@
             "type": "string",
             "maxLength": 255,
             "example": "example.com"
+          }
+        },
+        "type": "object"
+      },
+      "Reach.V1.Profiles.Domains.UpdateRequest": {
+        "description": "Host to send campaigns from, within the connected domain",
+        "required": [
+          "domain"
+        ],
+        "properties": {
+          "domain": {
+            "description": "The connected domain itself, or one of its subdomains",
+            "type": "string",
+            "maxLength": 253,
+            "example": "mail.example.com"
           }
         },
         "type": "object"
@@ -48314,6 +48455,37 @@
         },
         "type": "object"
       },
+      "Reach.V1.Profiles.Domains.DomainVerificationResource": {
+        "properties": {
+          "domain": {
+            "description": "Registrable domain being verified.",
+            "type": "string",
+            "example": "example.com"
+          },
+          "verifications": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "type": {
+                  "description": "Verification type. Only `TXT` needs action from the customer.",
+                  "type": "string",
+                  "example": "TXT"
+                },
+                "records": {
+                  "description": "For `TXT`, the value of the TXT record to add at the root of the domain.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "example": "f16bde2231955af3b01ebdf9a3e1f0ce"
+                  }
+                }
+              },
+              "type": "object"
+            }
+          }
+        },
+        "type": "object"
+      },
       "Reach.V1.Profiles.Domains.SendingDomainResource": {
         "description": "The sending domain connected to the profile.\n\nWhen no domain is connected every field is `null` and `suspended_sender_emails` is empty,\nso the shape stays the same whether or not the profile is set up for sending.",
         "properties": {
@@ -48359,6 +48531,118 @@
         },
         "type": "object"
       },
+      "Reach.V1.Profiles.Domains.SpfFindingResource": {
+        "properties": {
+          "code": {
+            "description": "Machine code of the problem, such as `spf.multiple_records` or `spf.lookup_limit_exceeded`.",
+            "type": "string",
+            "example": "spf.multiple_records"
+          },
+          "params": {
+            "description": "Values that explain the problem, such as the offending `domain`.",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "Reach.V1.Profiles.Domains.SpfStatusResource": {
+        "description": "SPF record of the connected sending domain and what is wrong with it.",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "example": "example.com"
+          },
+          "record": {
+            "description": "SPF record found on the domain, `null` when there is none.",
+            "type": "string",
+            "example": "v=spf1 include:_spf.google.com ~all",
+            "nullable": true
+          },
+          "is_valid": {
+            "description": "`false` whenever `errors` is not empty.",
+            "type": "boolean",
+            "example": true
+          },
+          "total_lookups": {
+            "description": "DNS lookups the record needs.",
+            "type": "integer",
+            "example": 3
+          },
+          "lookup_limit": {
+            "description": "Most DNS lookups SPF allows.",
+            "type": "integer",
+            "example": 10
+          },
+          "errors": {
+            "description": "Problems that make SPF fail.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.SpfFindingResource"
+            }
+          },
+          "warnings": {
+            "description": "Problems that do not make SPF fail yet.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.SpfFindingResource"
+            }
+          },
+          "tree": {
+            "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.SpfTreeNodeResource"
+          }
+        },
+        "type": "object"
+      },
+      "Reach.V1.Profiles.Domains.SpfTreeNodeResource": {
+        "description": "An SPF record with every `include` and `redirect` expanded.",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "example": "example.com"
+          },
+          "record": {
+            "description": "SPF record found on the domain, `null` when there is none.",
+            "type": "string",
+            "example": "v=spf1 include:_spf.google.com ~all",
+            "nullable": true
+          },
+          "mechanisms": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "qualifier": {
+                  "type": "string",
+                  "example": "~"
+                },
+                "type": {
+                  "type": "string",
+                  "example": "include"
+                },
+                "value": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "is_macro": {
+                  "type": "boolean"
+                },
+                "is_dns_lookup": {
+                  "description": "Whether the mechanism counts toward `lookup_limit`.",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "children": {
+            "description": "Expanded records of the includes and the redirect.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.SpfTreeNodeResource"
+            }
+          }
+        },
+        "type": "object"
+      },
       "Reach.V1.Profiles.Domains.SuspendedSenderEmailResource": {
         "description": "A sender address on the connected domain that is no longer allowed to send.",
         "properties": {
@@ -48375,6 +48659,26 @@
             "type": "string",
             "format": "date-time",
             "example": "2025-01-15T10:30:00Z"
+          }
+        },
+        "type": "object"
+      },
+      "Reach.V1.Profiles.Domains.VerificationsResource": {
+        "description": "Domain ownership verifications of the account, grouped by status.",
+        "properties": {
+          "pending": {
+            "description": "Domains waiting for the customer to add the verification record.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.DomainVerificationResource"
+            }
+          },
+          "verified": {
+            "description": "Domains whose ownership is verified. Connect them again to finish connecting.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reach.V1.Profiles.Domains.DomainVerificationResource"
+            }
           }
         },
         "type": "object"
