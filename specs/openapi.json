@@ -8,7 +8,7 @@
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "8.9.3",
+    "version": "9.3.0",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -12540,7 +12540,7 @@
           "Hosting: NodeJS"
         ],
         "summary": "Start Node.js build",
-        "description": "Start a Node.js build process using files already present on the website's file storage.\n\nWARNING: on success this overwrites the website's existing contents and cannot be\nundone — verify this is intended before calling this endpoint.\n\nWith `source_type` `archive`, `source_options.archive_path` must point to an existing\narchive file on the server (relative to the website document root). Use the\n`Generate Upload URL` endpoint to obtain credentials and upload the archive first. To\nauto-detect build settings from an archive before starting, first call the\n`Get Node.js Build Settings from Archive` endpoint. Send `source_options.message` with a\nshort summary of what changed; it labels the deployment in the website's deployment\nhistory, which otherwise shows only the archive file name.\n\nWith `source_type` `git`, `source_options` carries `owner`, `repository`, `branch` and\n`installation_uuid`. Take the installation from `List Git installations` and the owner and\nrepository from `List Git installation repositories`; the branch is cloned at its current\nhead. The installation must belong to the same customer as the website.\n\nThe returned build `uuid` can be used to poll progress and retrieve logs via\nthe `Get Node.js Build Logs` endpoint.",
+        "description": "Start a Node.js build process using files already present on the website's file storage.\n\nWARNING: on success this overwrites the website's existing contents and cannot be\nundone — verify this is intended before calling this endpoint.\n\nWith `source_type` `archive`, `source_options.archive_path` must point to an existing\narchive file on the server (relative to the website document root). Use the\n`Generate Upload URL` endpoint to obtain credentials and upload the archive first. To\nauto-detect build settings from an archive before starting, first call the\n`Get Node.js Build Settings from Archive` endpoint. Send `source_options.message` with a\nshort summary of what changed; it labels the deployment in the website's deployment\nhistory, which otherwise shows only the archive file name.\n\nWith `source_type` `git`, `source_options` carries `owner`, `repository`, `branch` and\n`installation_uuid`. Take the installation from `List Git installations` and the owner and\nrepository from `List Git installation repositories`; the branch is cloned at its current\nhead. The installation must belong to the same customer as the website.\n\nOf the request body fields only `node_version`, `source_type` and `source_options` are\nrequired. Leave out `app_type`, `root_directory`, `output_directory` or `build_script` when\nthe application does not need it: a server with no build step, for example, sends `app_type`\nand `entry_file` but no `build_script` or `output_directory`. They are not filled in from\nthe stored build settings, so send each one the application needs on every build.\n\nThe returned build `uuid` can be used to poll progress and retrieve logs via\nthe `Get Node.js Build Logs` endpoint.",
         "operationId": "hosting_startNode.jsBuildV1",
         "parameters": [
           {
@@ -15465,6 +15465,50 @@
         }
       }
     },
+    "/api/mail/v1/domains/verify-ownership": {
+      "post": {
+        "tags": [
+          "Mail: Domains"
+        ],
+        "summary": "Verify mail domain ownership",
+        "description": "Check whether you own a domain before attaching it to a mail order, and get the\nDNS records that prove ownership when you do not own it yet.\n\nA domain registered in your Hostinger account, or one whose ownership was proven\nbefore, returns `is_verified: true` and needs nothing else. For any other domain\nthe response has `is_verified: false` together with a TXT record and a list of\nnameservers: add the TXT record to the domain's DNS zone, or point the domain to\nthe nameservers, then call this endpoint again. Each call re-checks the domain.\nDNS changes take time to propagate, so wait about a minute between calls.\n\nOnce the domain is verified, attach it to the order with the set up order domain\nendpoint (`POST /api/mail/v1/orders/{orderId}/setup`).",
+        "operationId": "mail_verifyMailDomainOwnershipV1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mail.V1.Schema.VerifyDomainOwnershipRequestSchema"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mail.V1.Domains.DomainOwnershipResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
     "/api/mail/v1/mailboxes/{mailboxId}/forwarders": {
       "post": {
         "tags": [
@@ -16348,6 +16392,61 @@
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
           },
           "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/mail/v1/orders/{orderId}/setup": {
+      "post": {
+        "tags": [
+          "Mail: Orders"
+        ],
+        "summary": "Set up order domain",
+        "description": "Attach a domain to a mail order that is waiting for setup, which activates the\norder. A mail plan bought through the billing endpoints starts in the\n`pending_setup` status without a domain, and mailboxes cannot be created until\nthis step is done.\n\nFind the order with the list orders endpoint (`GET /api/mail/v1/orders`) filtered\nby `status=pending_setup`; a newly purchased order can take a short while to\nappear. Once this call succeeds the order is `active` and mailboxes can be created\nwith the create mailbox endpoint (`POST /api/mail/v1/orders/{orderId}/mailboxes`).\nThe domain of an order cannot be changed through the API afterwards, so confirm\nthe order and the domain with the user before calling this endpoint.\n\nThe domain must be in your Hostinger account or have its ownership proven. A\ndomain that is neither returns 422 with `ERR_DOMAIN_PENDING_VERIFICATION`: use\nthe verify domain ownership endpoint (`POST /api/mail/v1/domains/verify-ownership`)\nto get the DNS records to add, then retry once the domain is verified.\n\nReturns 404 when the order does not exist or is not accessible to you, and 409\nwhen the order already has a domain (`ERR_ORDER_SETUP_ALREADY_COMPLETED`) or the\ndomain is already used by another active email service (`ERR_ORDER_EXISTS`).",
+        "operationId": "mail_setUpOrderDomainV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/mail_order_id_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mail.V1.Schema.SetupOrderRequestSchema"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "429": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           },
           "500": {
@@ -17338,6 +17437,89 @@
         "x-scalar-stability": "experimental"
       }
     },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups": {
+      "get": {
+        "tags": [
+          "Managed Apps: Backups"
+        ],
+        "summary": "List virtual machine backups",
+        "description": "Retrieve the backups of a Managed apps virtual machine, newest first: queued, running and completed ones,\nand failed or cancelled ones for two days.\n\nUse the ID of a `completed` backup to restore it.",
+        "operationId": "managed-apps_listVirtualMachineBackupsV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_backup_type"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Backup.BackupCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore": {
+      "post": {
+        "tags": [
+          "Managed Apps: Backups"
+        ],
+        "summary": "Restore virtual machine backup",
+        "description": "Restore the disk of a Managed apps virtual machine to a backup. The disk goes back to the day the backup was\ntaken: **every change made on the virtual machine since then is lost** and cannot be recovered. The snapshot\nof the virtual machine is deleted too, and the virtual machine restarts.\n\nOnly `completed` backups can be restored; any other answers 404. The virtual machine must be running,\nstopped or in error, with no unfinished actions.\n\nReturns the restore action. Follow it with its ID until it reaches `success` or `error`.",
+        "operationId": "managed-apps_restoreVirtualMachineBackupV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          },
+          {
+            "$ref": "#/components/parameters/managed_apps_backup_id"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
     "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}": {
       "get": {
         "tags": [
@@ -17421,7 +17603,7 @@
           "Managed Apps: Data centers"
         ],
         "summary": "List data centers",
-        "description": "Retrieve the complete list of data centers a Managed apps virtual machine can be set up in, ordered by name.\n\nUse this endpoint to choose a location before setting up a virtual machine.",
+        "description": "Retrieve the complete list of data centers a Managed apps virtual machine can be set up in or moved to,\nordered by name.\n\nUse this endpoint to choose a location before setting up or moving a virtual machine.",
         "operationId": "managed-apps_listDataCentersV1",
         "responses": {
           "200": {
@@ -18292,6 +18474,56 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.RecreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedApps.V1.Action.ActionResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        },
+        "x-scalar-stability": "experimental"
+      }
+    },
+    "/api/managed-apps/v1/virtual-machines/{virtualMachineId}/move": {
+      "post": {
+        "tags": [
+          "Managed Apps: Virtual machines"
+        ],
+        "summary": "Recreate virtual machine in another data center",
+        "description": "Moves the virtual machine to another data center, for when it was set up in the wrong one. It is wiped and\ncreated again there: **its disk is erased, so the app's data and every file on it, the SSH keys, the root\npassword and the snapshot are lost and cannot be restored.** The app is deployed again with its settings\nand compose file, without its data; **when the virtual machine is stopped or not answering, its app settings\ncannot be read and the app is removed instead.** The IP addresses change; the plan, hostname and temporary\ndomain stay. Backups stay in the old data center: they cannot be restored after the move and are deleted\nafter 9 days.\n\nA virtual machine can be moved once every 30 days (error 2064); a move that ends in `error` does not count.\nIts `state` must be `running`, `stopped` or `error`. Take the data center ID from List data centers; the\ndata center it already runs in, shown by Get virtual machine, and a data center without free capacity are\nrefused.\n\nReturns the move action. Follow it with its ID until it reaches `success` or `error`; the app deploy runs\nas a second action after it, listed in the virtual machine's actions.",
+        "operationId": "managed-apps_recreateVirtualMachineInAnotherDataCenterV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/managed_apps_virtual_machine_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedApps.V1.VirtualMachine.RecreateInDataCenterRequest"
               }
             }
           }
@@ -26710,6 +26942,19 @@
         },
         "type": "object"
       },
+      "Mail.V1.Schema.SetupOrderRequestSchema": {
+        "required": [
+          "domain"
+        ],
+        "properties": {
+          "domain": {
+            "description": "Domain to attach to the order. Mailboxes of the order get addresses on this domain.",
+            "type": "string",
+            "example": "example.com"
+          }
+        },
+        "type": "object"
+      },
       "Mail.V1.Schema.UpdateForwarderKeepCopyRequestSchema": {
         "required": [
           "is_keep_copy_enabled"
@@ -26804,6 +27049,19 @@
             "format": "date-time",
             "example": "2026-09-01T00:00:00Z",
             "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "Mail.V1.Schema.VerifyDomainOwnershipRequestSchema": {
+        "required": [
+          "domain"
+        ],
+        "properties": {
+          "domain": {
+            "description": "Domain to verify ownership of. A subdomain is resolved to its registrable domain.",
+            "type": "string",
+            "example": "example.com"
           }
         },
         "type": "object"
@@ -30521,10 +30779,6 @@
       "Hosting.V1.NodeJs.StartBuildRequest": {
         "required": [
           "node_version",
-          "app_type",
-          "root_directory",
-          "output_directory",
-          "build_script",
           "source_type",
           "source_options"
         ],
@@ -30541,7 +30795,7 @@
             "example": 20
           },
           "app_type": {
-            "description": "Node.js application type",
+            "description": "Node.js application type. Leave it out or send null for a static site: dependencies are\ninstalled, the build script runs if one is sent and the output directory is published as\nstatic files. A server application needs its type, otherwise it is not set up to run and is\nnot restarted after the deployment; use `other` with `entry_file` when its framework is not\nlisted.",
             "type": "string",
             "enum": [
               "create-react-app",
@@ -30568,7 +30822,7 @@
             "nullable": true
           },
           "root_directory": {
-            "description": "Application root directory (where package.json is located) relative to public_html",
+            "description": "Application root directory (where package.json is located), relative to the top level of the\narchive or repository. Leave it out or send null when package.json is at the top level.",
             "type": "string",
             "maxLength": 200,
             "minLength": 1,
@@ -30576,7 +30830,7 @@
             "nullable": true
           },
           "output_directory": {
-            "description": "Build output directory relative to the root directory",
+            "description": "Build output directory relative to the root directory. When it is left out and `build_script`\nis sent, the framework's usual directory is used: `.next` for Next.js, `.output` for Nuxt and\nNitro, `dist` for NestJS, Astro, Vite, Vue, Svelte and Parcel, `build` for SvelteKit, React\nRouter, React and Create React App, `public` for Gatsby. With an `entry_file`, only Next.js,\nNuxt, Nitro, NestJS, Astro, SvelteKit and React Router get it, and only when `entry_file` is\nnot already inside it. Send it for Angular and whenever the build writes somewhere else:\notherwise the root directory itself is published, so a static site serves its source files\nand a server application can fail or stop responding. Leave it out or send null when there is\nno build step: a build with no `build_script` fails if it is sent.",
             "type": "string",
             "maxLength": 200,
             "minLength": 1,
@@ -30584,7 +30838,7 @@
             "nullable": true
           },
           "build_script": {
-            "description": "Build script that will be ran to build the application",
+            "description": "Name of the package.json script that builds the application. Leave it out or send null when\nthe application has no build step: dependencies are installed and no script is run.",
             "type": "string",
             "maxLength": 64,
             "minLength": 1,
@@ -31223,6 +31477,19 @@
               "6months"
             ],
             "example": "daily"
+          }
+        },
+        "type": "object"
+      },
+      "ManagedApps.V1.VirtualMachine.RecreateInDataCenterRequest": {
+        "required": [
+          "data_center_id"
+        ],
+        "properties": {
+          "data_center_id": {
+            "description": "Data center to move the virtual machine to, from List data centers; not the one it is in",
+            "type": "integer",
+            "example": 4
           }
         },
         "type": "object"
@@ -44989,6 +45256,58 @@
         },
         "type": "object"
       },
+      "Mail.V1.Domains.DomainOwnershipResource": {
+        "properties": {
+          "domain": {
+            "description": "Registrable domain the ownership check applies to. DNS records must be added to this domain.",
+            "type": "string",
+            "example": "example.com"
+          },
+          "is_verified": {
+            "description": "Whether the domain is in your account or its ownership has been proven",
+            "type": "boolean",
+            "example": false
+          },
+          "txt_record": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Mail.V1.Domains.DomainOwnershipTxtRecordResource"
+              }
+            ],
+            "nullable": true,
+            "description": "TXT record that proves ownership once added to the domain. Null when the domain is verified."
+          },
+          "nameservers": {
+            "description": "Nameservers that prove ownership when the domain is pointed to them, as an alternative to the TXT record. Empty when the domain is verified.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "ns1.dns-parking.com"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "Mail.V1.Domains.DomainOwnershipTxtRecordResource": {
+        "properties": {
+          "name": {
+            "description": "Record name (host)",
+            "type": "string",
+            "example": "@"
+          },
+          "value": {
+            "description": "Record value",
+            "type": "string",
+            "example": "9be04b01e7c8cbd32713e5f91d4026d6"
+          },
+          "ttl": {
+            "description": "Record TTL in seconds",
+            "type": "integer",
+            "example": 3600
+          }
+        },
+        "type": "object"
+      },
       "Mail.V1.Forwarders.ForwarderCollection": {
         "description": "Array of [`Mail.V1.Forwarders.ForwarderResource`](#model/mailv1forwardersforwarderresource)",
         "type": "array",
@@ -46135,6 +46454,59 @@
         },
         "type": "object"
       },
+      "ManagedApps.V1.Backup.BackupCollection": {
+        "description": "Array of [`ManagedApps.V1.Backup.BackupResource`](#model/managedappsv1backupbackupresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManagedApps.V1.Backup.BackupResource"
+        }
+      },
+      "ManagedApps.V1.Backup.BackupResource": {
+        "properties": {
+          "id": {
+            "description": "Backup ID",
+            "type": "integer",
+            "example": 7
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly"
+            ],
+            "example": "weekly"
+          },
+          "state": {
+            "description": "Only `completed` backups can be restored",
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "example": "completed"
+          },
+          "size": {
+            "description": "Size of the backed up disk in bytes, once completed",
+            "type": "integer",
+            "example": 5476083302,
+            "nullable": true
+          },
+          "created_at": {
+            "description": "When the backup was queued",
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
       "ManagedApps.V1.Catalog.CatalogApplicationCollection": {
         "description": "Array of [`ManagedApps.V1.Catalog.CatalogApplicationResource`](#model/managedappsv1catalogcatalogapplicationresource)",
         "type": "array",
@@ -46754,6 +47126,15 @@
           "hostname": {
             "type": "string",
             "example": "swift-maple-482913.hostingersite.com"
+          },
+          "data_center": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ManagedApps.V1.DataCenter.DataCenterResource"
+              }
+            ],
+            "nullable": true,
+            "description": "Data center the virtual machine runs in, `null` until it is set up"
           },
           "state": {
             "description": "`initial` until the virtual machine is set up",
@@ -52656,6 +53037,30 @@
           "example": "gateway.status"
         }
       },
+      "managed_apps_backup_id": {
+        "name": "backupId",
+        "in": "path",
+        "description": "Backup ID",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "example": 7
+        }
+      },
+      "managed_apps_backup_type": {
+        "name": "type",
+        "in": "query",
+        "description": "Only backups of this type",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "weekly"
+          ],
+          "example": "weekly"
+        }
+      },
       "managed_apps_catalog_application_id": {
         "name": "catalogApplicationId",
         "in": "path",
@@ -53319,6 +53724,12 @@
       "x-parent": "Mail"
     },
     {
+      "name": "Mail: Domains",
+      "description": "Mail: Domains",
+      "x-displayName": "Domains",
+      "x-parent": "Mail"
+    },
+    {
       "name": "Mail: Mailboxes",
       "description": "Manage mailboxes of your mail orders. This category includes\nendpoints for listing mailboxes with their status, enabled\nprotocols, attached resource counts, and usage numbers.",
       "x-displayName": "Mailboxes",
@@ -53818,13 +54229,13 @@
     },
     {
       "name": "Managed Apps: Data centers",
-      "description": "List the data centers a Managed apps virtual machine can be set\nup in, with the city, country and continent of each.",
+      "description": "List the data centers a Managed apps virtual machine can be set\nup in or moved to, with the city, country and continent of each.",
       "x-displayName": "Data centers",
       "x-parent": "Managed Apps"
     },
     {
       "name": "Managed Apps: Virtual machines",
-      "description": "View, set up, power on and restart the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand recreate them to change the app they run. Each virtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
+      "description": "View, set up, power on and restart the virtual machines that run\nyour Managed apps, read their usage metrics, set their root password\nand recreate them with another app or in another data center. Each\nvirtual machine runs one app,\nsuch as OpenClaw, Hermes, n8n or Paperclip, as a Docker Compose\nproject, and answers on its own domain and IP addresses.",
       "x-displayName": "Virtual machines",
       "x-parent": "Managed Apps"
     },
@@ -53856,6 +54267,12 @@
       "name": "Managed Apps: Snapshots",
       "description": "Take, view, restore and delete the snapshot of a Managed apps\nvirtual machine's disk. Each virtual machine keeps one snapshot\nfor one day.",
       "x-displayName": "Snapshots",
+      "x-parent": "Managed Apps"
+    },
+    {
+      "name": "Managed Apps: Backups",
+      "description": "List and restore the backups of a Managed apps virtual machine's\ndisk. Backups are taken automatically at night in the data\ncenter's time zone: weekly, and daily where daily backups are\non. To save the disk on demand, take a snapshot.",
+      "x-displayName": "Backups",
       "x-parent": "Managed Apps"
     },
     {
@@ -53997,6 +54414,7 @@
       "name": "Mail",
       "tags": [
         "Mail: Orders",
+        "Mail: Domains",
         "Mail: Mailboxes",
         "Mail: Aliases",
         "Mail: Autoreplies",
@@ -54123,6 +54541,7 @@
         "Managed Apps: Actions",
         "Managed Apps: SSH keys",
         "Managed Apps: Snapshots",
+        "Managed Apps: Backups",
         "Managed Apps: Firewalls"
       ]
     },
