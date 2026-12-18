@@ -8,7 +8,7 @@
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "9.3.6",
+    "version": "10.0.0",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -2183,7 +2183,7 @@
           "Billing: Orders"
         ],
         "summary": "Create purchase order",
-        "description": "Create a purchase order for any Hostinger product.\n\nThis unified endpoint places an order for one or more catalog items and\nworks across all Hostinger products, leveraging the existing billing\ninfrastructure. Use the [catalog endpoint](#tag/billing-catalog) to look\nup the `item_id` values available for purchase.\n\nDomain registration items need the domain name in `metadata.domain`. Once the order\ncompletes, register the domain with `Complete domain setup`.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the order will\ncomplete asynchronously once the payment is confirmed.\n\nThis endpoint only places the order. Product-specific provisioning\n(e.g. VPS setup or domain registration) is not performed here — once the\norder completes, use the relevant product endpoints or\n[hPanel](https://hpanel.hostinger.com/) to finalize setup.\n\nUse this endpoint to purchase any product available in the catalog.",
+        "description": "Create a purchase order for any Hostinger product.\n\nThis unified endpoint places an order for one or more catalog items and\nworks across all Hostinger products, leveraging the existing billing\ninfrastructure. Use the [catalog endpoint](#tag/billing-catalog) to look\nup the `item_id` values available for purchase.\n\nDomain registration items need the domain name in `metadata.domain`. Once the order\ncompletes, register the domain with `Complete domain setup`.\n\nOrdering a Managed apps plan (catalog category `MANAGED_APPS`) creates a virtual machine that\nwaits for setup. The order response does not include the virtual machine ID: find the new virtual\nmachine with Managed apps `List virtual machines`, which lists newest first, as the first one in the\n`initial` state, and use its `id` (not the subscription ID) as `virtualMachineId`. Finish with\n`Setup virtual machine`: `data_center_id` is required; leave out `catalog_application_id` for an\nempty Debian 13 virtual machine with Docker.\n\nIf no payment method is provided, your default payment method will be used automatically.\n\nIf the response is `202 Accepted`, the payment is still being processed and the order will\ncomplete asynchronously once the payment is confirmed.\n\nThis endpoint only places the order. Product-specific provisioning\n(e.g. VPS setup or domain registration) is not performed here — once the\norder completes, use the relevant product endpoints or\n[hPanel](https://hpanel.hostinger.com/) to finalize setup.\n\nUse this endpoint to purchase any product available in the catalog.",
         "operationId": "billing_createPurchaseOrderV1",
         "requestBody": {
           "required": true,
@@ -10233,7 +10233,7 @@
           "Hosting: Backups"
         ],
         "summary": "List backup snapshots",
-        "description": "Returns the snapshots of the hosting account's backups from the last 49 days, newest first.\nA backup is taken of the whole account at a point in time; each snapshot of it holds the\nfiles of the account or one database. Use it to tell which backups exist, of which type and\nfrom when.\n\nUse `types` to list only snapshots of some types, e.g. `types=files,databases`. The list\nholds no download links.",
+        "description": "Returns the snapshots of the hosting account's backups from the last 49 days, newest first.\nA backup is taken of the whole account at a point in time; each snapshot of it holds the\nfiles of the account or one database. Use it to tell which backups exist, of which type and\nfrom when.\n\nUse `types` to list only snapshots of some types, e.g. `types=files,databases`. The list\nholds no download links.\n\nTo restore from a snapshot, pass its `archive_id` and `snapshot_id` to `Restore files from\nbackup` or `Restore database from backup`.",
         "operationId": "hosting_listBackupSnapshotsV1",
         "parameters": [
           {
@@ -10259,6 +10259,116 @@
           },
           "422": {
             "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/backups/restores/databases": {
+      "post": {
+        "tags": [
+          "Hosting: Backups"
+        ],
+        "summary": "Restore database from backup",
+        "description": "Restores one database of the hosting account from a `databases` backup snapshot,\nreplacing its current content. Everything written to the database since the snapshot\n(new posts, orders, users, settings) is lost. Confirm with the user before calling it:\ntell them which database will be restored and from which snapshot date.\n\nIt restores no files, so website files (themes, plugins, uploads, wp-config.php) stay as\nthey are now. For a full website restore, also call `Restore files from backup`.\n\nTake `archive_id` and `snapshot_id` of a `databases` snapshot from `List backup snapshots`\n(`types=databases`); `database_name` is that snapshot's `name` up to its first dot, e.g.\n`u123456789_wordpress`. A database that no longer exists is recreated only while the\naccount is below its plan's database limit.\n\nThe restore runs in the background: the response returns right away with the restore\n`id`. Poll `List account backup restores` every minute or so and find the restore by that\n`id` until its status is `completed` or `failed` (with the reason in `error`). Do not\nstart the restore again while it is `processing`.\n\nOnly one restore of an account can run at a time: while any restore is `processing` the\nendpoint returns 409. Returns 404 when the snapshot is not a `databases` snapshot of the\naccount, and 422 when `database_name` does not match the snapshot, when the database\nlimit is reached, for demo accounts and for accounts being transferred or removed. Files\nand database restores share one limit of 10 calls per minute (429 above that).\nProvide the hosting account username in the path; it can be obtained from\nGET /api/hosting/v1/websites (the `username` field).",
+        "operationId": "hosting_restoreDatabaseFromBackupV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Hosting.V1.Backups.RestoreDatabaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Backups.StartedBackupRestoreResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/backups/restores/files": {
+      "post": {
+        "tags": [
+          "Hosting: Backups"
+        ],
+        "summary": "Restore files from backup",
+        "description": "Restores selected files and directories of the hosting account from a `files` backup\nsnapshot, overwriting their current content. Changes made to those files since the\nsnapshot are lost. Confirm with the user before calling it: tell them which paths will be\nrestored and from which snapshot date.\n\nIt restores no database, so database content (WordPress posts, orders, users, settings)\nstays as it is now. For a full website restore, also call `Restore database from backup`.\n\nTake `archive_id` and `snapshot_id` of a `files` snapshot from `List backup snapshots`\n(`types=files`). Each path starts with the account username, e.g.\n`u123456789/domains/example.com/public_html/`; directories end with `/`. The API cannot\nlist a snapshot's contents, so pass only paths that existed when the snapshot was taken: a\nmissing path fails the whole restore, and that shows only later as `failed` in\n`List account backup restores`.\n\nThe restore runs in the background: the response returns right away with the restore\n`id`. Poll `List account backup restores` every minute or so and find the restore by that\n`id` until its status is `completed` or `failed` (with the reason in `error`). Do not\nstart the restore again while it is `processing`.\n\nOnly one restore of an account can run at a time: while any restore is `processing` the\nendpoint returns 409. Returns 404 when the snapshot is not a `files` snapshot of the\naccount, and 422 for demo accounts and accounts being transferred or removed. Files and\ndatabase restores share one limit of 10 calls per minute (429 above that).\nProvide the hosting account username in the path; it can be obtained from\nGET /api/hosting/v1/websites (the `username` field).",
+        "operationId": "hosting_restoreFilesFromBackupV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Hosting.V1.Backups.RestoreFilesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Backups.StartedBackupRestoreResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
           },
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -14220,6 +14330,137 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/username_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/hosting/v1/accounts/{username}/ssh/keys": {
+      "get": {
+        "tags": [
+          "Hosting: SSH"
+        ],
+        "summary": "List SSH keys",
+        "description": "Lists the SSH public keys that can log in to the hosting account over SSH and SFTP, with the\nname each key is deleted by. These are login keys for the account, not the deploy key of\n`Get Git SSH public key`.\n\nKeys found on the server that were not added through hPanel or the API are listed too,\nnamed `Default-1`, `Default-2` and so on, with `created_at` null. Logging in with a key also\nneeds SSH access to be on: check `Get SSH access status`.\n\nReturns 404 when the hosting account does not exist or does not belong to the customer.",
+        "operationId": "hosting_listSSHKeysV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Ssh.SshKeyCollection"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Hosting: SSH"
+        ],
+        "summary": "Add SSH key",
+        "description": "Authorizes an SSH public key to log in to the hosting account over SSH and SFTP without a\npassword, and returns the stored key. Confirm with the user before calling it, because\nwhoever holds the matching private key gets shell access to the account and its files.\n\nSend only the public key (one line, as in a `.pub` file). Never ask the user for, send or\nshow a private key. Only ssh-ed25519, ecdsa-sha2-nistp256 and ssh-rsa of at least 3072 bits\nare accepted; DSA keys and shorter RSA keys are refused. Logging in with the key also needs\nSSH access to be on: check `Get SSH access status`.\n\nReturns 422 when the key is not a valid or strong enough public key, when the account\nalready has the same key or a key with the same name, on free trial plans, when the account\nis disabled and for demo accounts. Returns 404 when the hosting account does not exist or\ndoes not belong to the customer. Adding and deleting keys share one limit of 10 calls per\nminute per API client (429 above that).",
+        "operationId": "hosting_addSSHKeyV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Hosting.V1.Ssh.AddSshKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hosting.V1.Ssh.SshKeyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Hosting: SSH"
+        ],
+        "summary": "Delete SSH key",
+        "description": "Removes an SSH public key from the hosting account, so it can no longer log in over SSH and\nSFTP. Confirm with the user before calling it, because anyone using that key, including the\nuser, loses access with it.\n\nIdentify the key with the required `name` query parameter, exactly as returned by\n`List SSH keys`. When no key has that name the call succeeds and changes nothing, so list\nthe keys first.\n\nReturns 422 on free trial plans and for demo accounts. Returns 404 when the hosting account\ndoes not exist or does not belong to the customer. Adding and deleting keys share one limit\nof 10 calls per minute per API client (429 above that).",
+        "operationId": "hosting_deleteSSHKeyV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/username_path"
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Name of the key to delete, exactly as returned by `List SSH keys`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "example": "laptop"
+            }
           }
         ],
         "responses": {
@@ -19317,125 +19558,6 @@
         }
       }
     },
-    "/api/reach/v1/contacts/groups": {
-      "get": {
-        "tags": [
-          "Reach: Contacts"
-        ],
-        "summary": "List contact groups",
-        "description": "Get a list of all contact groups.\n\nThis endpoint returns a list of contact groups that can be used to organize contacts.",
-        "operationId": "reach_listContactGroupsV1",
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Reach.V1.Contacts.Groups.ContactGroupCollection"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/Common.Response.ErrorResponse"
-          }
-        },
-        "deprecated": true,
-        "x-scalar-ignore": true
-      }
-    },
-    "/api/reach/v1/contacts": {
-      "get": {
-        "tags": [
-          "Reach: Contacts"
-        ],
-        "summary": "List contacts",
-        "description": "Get a list of contacts, optionally filtered by group and subscription status.\n\nThis endpoint returns a paginated list of contacts with their basic information.\nYou can filter contacts by group UUID and subscription status.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to the\nclient's default profile and cannot list contacts of any other profile. Use\n`GET /api/reach/v1/profiles/{profileUuid}/contacts` instead, which also replaces the\ngroup filter with a tag filter.",
-        "operationId": "reach_listContactsV1",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/group_uuid"
-          },
-          {
-            "$ref": "#/components/parameters/subscription_status"
-          },
-          {
-            "$ref": "#/components/parameters/page"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/Reach.V1.Contacts.ContactCollection"
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/Common.Response.ErrorResponse"
-          }
-        },
-        "deprecated": true
-      },
-      "post": {
-        "tags": [
-          "Reach: Contacts"
-        ],
-        "summary": "Create a new contact",
-        "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled,\nthe contact will be created with a pending status and a confirmation email will be sent.",
-        "operationId": "reach_createANewContactV1",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Reach.V1.Contacts.StoreRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success empty response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-          },
-          "422": {
-            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/Common.Response.ErrorResponse"
-          }
-        },
-        "deprecated": true,
-        "x-scalar-ignore": true
-      }
-    },
     "/api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}": {
       "get": {
         "tags": [
@@ -19697,75 +19819,6 @@
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
         }
-      }
-    },
-    "/api/reach/v1/segmentation/segments": {
-      "get": {
-        "tags": [
-          "Reach: Segments"
-        ],
-        "summary": "List segments",
-        "description": "Get a list of all contact segments.\n\nThis endpoint returns a list of contact segments that can be used to organize contacts.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to\nthe client's default profile and cannot list the segments of any other profile. Use\n`GET /api/reach/v1/profiles/{profileUuid}/segmentation/segments` instead.",
-        "operationId": "reach_listSegmentsV1",
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.ContactSegmentCollection"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/Common.Response.ErrorResponse"
-          }
-        },
-        "deprecated": true
-      },
-      "post": {
-        "tags": [
-          "Reach: Segments"
-        ],
-        "summary": "Create a new contact segment",
-        "description": "Create a new contact segment.\n\nThis endpoint allows creating a new contact segment that can be used to organize contacts.\nThe segment can be configured with specific criteria like email, name, subscription status, etc.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to\nthe client's default profile and cannot create segments in any other profile. Use\n`POST /api/reach/v1/profiles/{profileUuid}/segmentation/segments` instead.",
-        "operationId": "reach_createANewContactSegmentV1",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.StoreRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.SegmentResource"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
-          },
-          "422": {
-            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
-          },
-          "500": {
-            "$ref": "#/components/responses/Common.Response.ErrorResponse"
-          }
-        },
-        "deprecated": true
       }
     },
     "/api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}/count": {
@@ -20200,26 +20253,31 @@
         "deprecated": true
       }
     },
-    "/api/reach/v1/segmentation/segments/{segmentUuid}": {
-      "get": {
+    "/api/reach/v1/contacts": {
+      "post": {
         "tags": [
-          "Reach: Segments"
+          "Reach: Contacts"
         ],
-        "summary": "Get segment details",
-        "description": "Get details of a specific segment.\n\nThis endpoint retrieves information about a single segment identified by UUID.\nSegments are used to organize and group contacts based on specific criteria.\n\n**Deprecated.** This endpoint cannot target a profile, so it always falls back to\nthe client's default profile and cannot read segments of any other profile. Use\n`GET /api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}` instead.",
-        "operationId": "reach_getSegmentDetailsV1",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/segmentUuid"
+        "summary": "Create a new contact",
+        "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled,\nthe contact will be created with a pending status and a confirmation email will be sent.",
+        "operationId": "reach_createANewContactV1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reach.V1.Contacts.StoreRequest"
+              }
+            }
           }
-        ],
+        },
         "responses": {
           "200": {
-            "description": "Success response",
+            "description": "Success empty response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.SegmentResource"
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
                 }
               }
             }
@@ -20227,11 +20285,15 @@
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
           },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
         },
-        "deprecated": true
+        "deprecated": true,
+        "x-scalar-ignore": true
       }
     },
     "/api/reach/v1/profiles/{profileUuid}/tags/{tagUuid}/contacts/{contactUuid}": {
@@ -30233,6 +30295,61 @@
         },
         "type": "object"
       },
+      "Hosting.V1.Backups.RestoreDatabaseRequest": {
+        "required": [
+          "archive_id",
+          "snapshot_id",
+          "database_name"
+        ],
+        "properties": {
+          "archive_id": {
+            "description": "`archive_id` of a `databases` snapshot, as returned by `List backup snapshots`",
+            "type": "string",
+            "example": "579873acaba1f4ee1dcbaa8688e15465"
+          },
+          "snapshot_id": {
+            "description": "`snapshot_id` of the same `databases` snapshot, as returned by `List backup snapshots`",
+            "type": "string",
+            "example": "e0ac1aaa"
+          },
+          "database_name": {
+            "description": "Database stored in the snapshot: the snapshot `name` up to its first dot, e.g. `u123456789_wordpress` for `u123456789_wordpress.20261104194506.sql.gz`",
+            "type": "string",
+            "example": "u123456789_wordpress"
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Backups.RestoreFilesRequest": {
+        "required": [
+          "archive_id",
+          "snapshot_id",
+          "paths"
+        ],
+        "properties": {
+          "archive_id": {
+            "description": "`archive_id` of a `files` snapshot, as returned by `List backup snapshots`",
+            "type": "string",
+            "example": "579873acaba1f4ee1dcbaa8688e15465"
+          },
+          "snapshot_id": {
+            "description": "`snapshot_id` of the same `files` snapshot, as returned by `List backup snapshots`",
+            "type": "string",
+            "example": "e0ac1aaa"
+          },
+          "paths": {
+            "description": "Files and directories to restore. Each path starts with the account username followed by `/`, directories end with `/`, and no path contains `..`.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "u123456789/domains/example.com/public_html/"
+            },
+            "maxItems": 500,
+            "minItems": 1
+          }
+        },
+        "type": "object"
+      },
       "Hosting.V1.Cache.ToggleCacheRequest": {
         "required": [
           "enabled"
@@ -31392,6 +31509,41 @@
         },
         "type": "object"
       },
+      "Hosting.V1.Ssh.AddSshKeyRequest": {
+        "required": [
+          "name",
+          "public_key"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name for the key, unique within the hosting account (compared without case).",
+            "type": "string",
+            "maxLength": 255,
+            "example": "laptop"
+          },
+          "public_key": {
+            "description": "SSH public key in OpenSSH format on one line, as in a `.pub` file: ssh-ed25519, ecdsa-sha2-nistp256 or ssh-rsa of at least 3072 bits. Never send a private key.",
+            "type": "string",
+            "maxLength": 16384,
+            "example": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKMcVjq/WUmoq/4O1Y40FqVueFOw9pgVT4Bdv86/bO9G user@laptop"
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Ssh.DeleteSshKeyRequest": {
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name of the key to delete, exactly as returned by `List SSH keys`.",
+            "type": "string",
+            "maxLength": 255,
+            "example": "laptop"
+          }
+        },
+        "type": "object"
+      },
       "Hosting.V1.Ssl.ToggleHttpsRedirectRequest": {
         "required": [
           "is_enabled"
@@ -32238,108 +32390,6 @@
           },
           "logic": {
             "description": "How to combine multiple conditions. Required when conditions are given.",
-            "type": "string",
-            "enum": [
-              "AND",
-              "OR"
-            ],
-            "example": "AND"
-          }
-        },
-        "type": "object"
-      },
-      "Reach.V1.Contacts.Segments.StoreRequest": {
-        "required": [
-          "name",
-          "conditions",
-          "logic"
-        ],
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "New segment name"
-          },
-          "conditions": {
-            "type": "array",
-            "items": {
-              "properties": {
-                "operator": {
-                  "type": "string",
-                  "enum": [
-                    "equals",
-                    "not_equals",
-                    "contains",
-                    "not_contains",
-                    "gte",
-                    "lte",
-                    "exists",
-                    "within_last_days",
-                    "not_within_last_days",
-                    "older_than_days",
-                    "processed",
-                    "not_processed",
-                    "delivered",
-                    "not_delivered",
-                    "dropped",
-                    "not_dropped",
-                    "bounced",
-                    "not_bounced",
-                    "soft_bounced",
-                    "not_soft_bounced",
-                    "opened",
-                    "not_opened",
-                    "clicked",
-                    "not_clicked",
-                    "unsubscribed",
-                    "not_unsubscribed"
-                  ],
-                  "example": "equals"
-                },
-                "value": {
-                  "oneOf": [
-                    {
-                      "type": "string",
-                      "example": "example@example.com"
-                    },
-                    {
-                      "type": "integer",
-                      "example": 10
-                    }
-                  ]
-                },
-                "attribute": {
-                  "type": "string",
-                  "enum": [
-                    "note",
-                    "comment",
-                    "domain",
-                    "integration",
-                    "source",
-                    "name",
-                    "surname",
-                    "email",
-                    "subscribed_at",
-                    "unsubscribed_at",
-                    "subscription_status",
-                    "processed",
-                    "opened",
-                    "clicked",
-                    "delivered",
-                    "bounced",
-                    "unsubscribed",
-                    "dropped",
-                    "tag",
-                    "campaigns"
-                  ],
-                  "example": "note"
-                }
-              },
-              "type": "object"
-            },
-            "maxItems": 5,
-            "minItems": 1
-          },
-          "logic": {
             "type": "string",
             "enum": [
               "AND",
@@ -42104,6 +42154,8 @@
       "Hosting.V1.Backups.BackupSnapshotResource": {
         "description": "One snapshot of an account backup: the files of the account or one database.",
         "required": [
+          "archive_id",
+          "snapshot_id",
           "name",
           "type",
           "origin",
@@ -42111,6 +42163,16 @@
           "size_bytes"
         ],
         "properties": {
+          "archive_id": {
+            "description": "ID of the backup the snapshot belongs to; pass it with `snapshot_id` to restore from the snapshot",
+            "type": "string",
+            "example": "579873acaba1f4ee1dcbaa8688e15465"
+          },
+          "snapshot_id": {
+            "description": "ID of the snapshot within its backup; pass it with `archive_id` to restore from the snapshot",
+            "type": "string",
+            "example": "e0ac1aaa"
+          },
           "name": {
             "description": "Snapshot file name. For a `databases` snapshot it starts with the database name.",
             "type": "string",
@@ -42146,6 +42208,20 @@
             "format": "int64",
             "example": 52428800,
             "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Backups.StartedBackupRestoreResource": {
+        "description": "Backup restore started in the background.",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "description": "ID of the started restore; find it by this `id` in `List account backup restores`",
+            "type": "integer",
+            "example": 123456
           }
         },
         "type": "object"
@@ -44902,6 +44978,40 @@
             "description": "Whether it applies right now",
             "type": "boolean",
             "example": true
+          }
+        },
+        "type": "object"
+      },
+      "Hosting.V1.Ssh.SshKeyCollection": {
+        "description": "Array of [`Hosting.V1.Ssh.SshKeyResource`](#model/hostingv1sshsshkeyresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Hosting.V1.Ssh.SshKeyResource"
+        }
+      },
+      "Hosting.V1.Ssh.SshKeyResource": {
+        "required": [
+          "name",
+          "public_key",
+          "created_at"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name of the key, unique within the hosting account. Pass it to `Delete SSH key`.",
+            "type": "string",
+            "example": "laptop"
+          },
+          "public_key": {
+            "description": "SSH public key in OpenSSH format",
+            "type": "string",
+            "example": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKMcVjq/WUmoq/4O1Y40FqVueFOw9pgVT4Bdv86/bO9G user@laptop"
+          },
+          "created_at": {
+            "description": "When the key was added. Null for a key found on the server that was not added through hPanel or the API.",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-16T10:11:50+00:00",
+            "nullable": true
           }
         },
         "type": "object"
@@ -47895,13 +48005,6 @@
         },
         "type": "object"
       },
-      "Reach.V1.Contacts.ContactCollection": {
-        "description": "Array of [`Reach.V1.Contacts.ContactResource`](#model/reachv1contactscontactresource)",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/Reach.V1.Contacts.ContactResource"
-        }
-      },
       "Reach.V1.Contacts.ContactDetailsResource": {
         "properties": {
           "uuid": {
@@ -47992,64 +48095,6 @@
             "items": {
               "$ref": "#/components/schemas/Reach.V1.Contacts.Fields.ContactFieldValueResource"
             }
-          }
-        },
-        "type": "object"
-      },
-      "Reach.V1.Contacts.ContactResource": {
-        "properties": {
-          "uuid": {
-            "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440000"
-          },
-          "name": {
-            "type": "string",
-            "example": "John",
-            "nullable": true
-          },
-          "surname": {
-            "type": "string",
-            "example": "Doe",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "example": "john.doe@example.com"
-          },
-          "subscription_status": {
-            "type": "string",
-            "enum": [
-              "subscribed",
-              "unsubscribed",
-              "confirmed",
-              "pending"
-            ],
-            "example": "subscribed"
-          },
-          "subscribed_at": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2023-01-01T00:00:00Z"
-          },
-          "source": {
-            "type": "string",
-            "enum": [
-              "sync",
-              "import",
-              "manual",
-              "api",
-              "form",
-              "checkout",
-              "horizons"
-            ],
-            "example": "sync",
-            "nullable": true
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 75,
-            "example": "VIP customer",
-            "nullable": true
           }
         },
         "type": "object"
@@ -48164,26 +48209,6 @@
             "items": {
               "$ref": "#/components/schemas/Reach.V1.Contacts.Fields.ContactFieldOptionResource"
             }
-          }
-        },
-        "type": "object"
-      },
-      "Reach.V1.Contacts.Groups.ContactGroupCollection": {
-        "description": "Array of [`Reach.V1.Contacts.Groups.ContactGroupResource`](#model/reachv1contactsgroupscontactgroupresource)",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/Reach.V1.Contacts.Groups.ContactGroupResource"
-        }
-      },
-      "Reach.V1.Contacts.Groups.ContactGroupResource": {
-        "properties": {
-          "uuid": {
-            "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440000"
-          },
-          "title": {
-            "type": "string",
-            "example": "Newsletter Subscribers"
           }
         },
         "type": "object"
@@ -48311,36 +48336,6 @@
             "format": "date-time",
             "example": "2023-06-15T00:00:00Z",
             "nullable": true
-          }
-        },
-        "type": "object"
-      },
-      "Reach.V1.Contacts.Segments.ContactSegmentCollection": {
-        "description": "Array of [`Reach.V1.Contacts.Segments.ContactSegmentResource`](#model/reachv1contactssegmentscontactsegmentresource)",
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/Reach.V1.Contacts.Segments.ContactSegmentResource"
-        }
-      },
-      "Reach.V1.Contacts.Segments.ContactSegmentResource": {
-        "properties": {
-          "uuid": {
-            "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440000"
-          },
-          "name": {
-            "type": "string",
-            "example": "Newsletter Subscribers"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2025-02-27T11:54:22Z"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2025-02-27T11:54:22Z"
           }
         },
         "type": "object"
@@ -52140,7 +52135,8 @@
             "DOMAIN",
             "VPS",
             "EMAIL",
-            "HOSTING"
+            "HOSTING",
+            "MANAGED_APPS"
           ],
           "example": "VPS"
         }
@@ -53477,16 +53473,6 @@
           "example": "550e8400-e09b-41d4-a716-400055000000"
         }
       },
-      "group_uuid": {
-        "name": "group_uuid",
-        "in": "query",
-        "description": "Filter contacts by group UUID",
-        "required": false,
-        "schema": {
-          "type": "string",
-          "example": "550e8400-e29b-41d4-a716-446655440000"
-        }
-      },
       "contactUuid": {
         "name": "contactUuid",
         "in": "path",
@@ -54099,7 +54085,7 @@
     },
     {
       "name": "Hosting: SSH",
-      "description": "Manage SSH access for hosting accounts. This category includes\nendpoints for checking SSH access and turning it on and off.",
+      "description": "Manage SSH access for hosting accounts. This category includes\nendpoints for checking SSH access, turning it on and off, and\nmanaging the SSH public keys that can log in.",
       "x-displayName": "SSH",
       "x-parent": "Hosting"
     },
@@ -54267,7 +54253,7 @@
     },
     {
       "name": "Reach: Contacts",
-      "description": "Manage your email contacts and contact groups. This category\nincludes endpoints for creating, deleting, and listing\ncontacts, as well as managing contact groups.",
+      "description": "Manage your email contacts. This category includes endpoints\nfor creating, updating, deleting, and listing contacts.",
       "x-displayName": "Contacts",
       "x-parent": "Reach"
     },
