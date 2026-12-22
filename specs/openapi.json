@@ -8,7 +8,7 @@
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "10.1.3",
+    "version": "10.1.8",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -1920,6 +1920,269 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/agency-hosting/v1/websites/{website_uid}/remote-access/ssh-password/disable": {
+      "patch": {
+        "tags": [
+          "Agency Hosting: SSH"
+        ],
+        "summary": "Disable website SSH password",
+        "description": "Turns off SSH and SFTP password login for the Agency Plan website, so only its SSH keys can\nconnect. Remote access mode is not changed. Confirm with the user before calling it, because\nanyone connecting with the password, including the user, loses access that way.\n\nWhether password login is on is `remote_access.ssh.is_password_enabled` of `List Agency Plan websites`.\n\nReturns 403 when the website is suspended or locked.",
+        "operationId": "agency-hosting_disableWebsiteSSHPasswordV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_uid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/agency-hosting/v1/websites/{website_uid}/remote-access/ssh-password/enable": {
+      "patch": {
+        "tags": [
+          "Agency Hosting: SSH"
+        ],
+        "summary": "Enable website SSH password",
+        "description": "Turns on SSH and SFTP password login for the Agency Plan website and sets the password.\nSSH keys keep working alongside it. Confirm with the user before calling it: prefer SSH\nkeys, and ask the user to type the password rather than making one up.\n\nWhether password login is on is `remote_access.ssh.is_password_enabled` of `List Agency Plan websites`.\n\nReturns 422 when the password is too weak or remote access mode is `off`. Returns 403 when\nthe website is suspended or locked.",
+        "operationId": "agency-hosting_enableWebsiteSSHPasswordV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_uid"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgencyHosting.V1.Websites.RemoteAccess.EnableSshPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/agency-hosting/v1/websites/{website_uid}/remote-access/ssh-keys": {
+      "get": {
+        "tags": [
+          "Agency Hosting: SSH"
+        ],
+        "summary": "List website SSH keys",
+        "description": "Lists the SSH public keys that can connect to the Agency Plan website over SSH and SFTP,\nwith the name, SHA256 fingerprint and `uuid` each key is deleted by. The public key itself\nis never returned.\n\nConnecting with a key also needs remote access to be on: `remote_access.mode` of\n`List Agency Plan websites` must not be `off`.",
+        "operationId": "agency-hosting_listWebsiteSSHKeysV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_uid"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/per_page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AgencyHosting.V1.Websites.RemoteAccess.SshKeyCollection"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Common.Schema.PaginationMetaSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Agency Hosting: SSH"
+        ],
+        "summary": "Add website SSH key",
+        "description": "Authorizes an SSH public key to connect to the Agency Plan website over SSH and SFTP without\na password, and returns the stored key. Confirm with the user before calling it, because\nwhoever holds the matching private key gets shell access to the website and its files.\n\nSend only the public key (one line, as in a `.pub` file). Never ask the user for, send or\nshow a private key. Only ssh-ed25519, ecdsa-sha2-nistp256 and ssh-rsa of at least 3072 bits\nare accepted. Connecting with the key also needs remote access to be on: check\n`remote_access.mode` of `List Agency Plan websites`.\n\nReturns 422 when the key is not a valid or strong enough public key, when the website\nalready has the same key or a key with the same name, or already has 10 keys. Returns 403\nwhen the website is suspended or locked.",
+        "operationId": "agency-hosting_addWebsiteSSHKeyV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_uid"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgencyHosting.V1.Websites.RemoteAccess.AddSshKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgencyHosting.V1.Websites.RemoteAccess.SshKeyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/agency-hosting/v1/websites/{website_uid}/remote-access/ssh-keys/{key_uuid}": {
+      "delete": {
+        "tags": [
+          "Agency Hosting: SSH"
+        ],
+        "summary": "Delete website SSH key",
+        "description": "Removes an SSH public key from the Agency Plan website, so it can no longer connect over SSH\nand SFTP. The website's other keys keep working. Confirm with the user before calling it,\nbecause anyone using that key, including the user, loses access with it.\n\nIdentify the key by its `uuid` from `List website SSH keys`. When the website has no key\nwith that `uuid` the call succeeds and changes nothing.\n\nReturns 403 when the website is suspended or locked.",
+        "operationId": "agency-hosting_deleteWebsiteSSHKeyV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_uid"
+          },
+          {
+            "name": "key_uuid",
+            "in": "path",
+            "description": "UUID of the SSH key, as returned by `List website SSH keys`.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "01931d6f-68f5-7b72-8d9e-09c6e1e6aa0e"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/agency-hosting/v1/websites/{website_uid}/remote-access/mode": {
+      "put": {
+        "tags": [
+          "Agency Hosting: SSH"
+        ],
+        "summary": "Set website remote access mode",
+        "description": "Sets how the Agency Plan website can be reached remotely: `off` closes SSH and SFTP,\n`sftp_only` allows file transfer only, and `ssh_and_sftp` allows shell and file transfer.\nUse `off` to close remote access once a deployment is done.\n\nThe current mode is `remote_access.mode` of `List Agency Plan websites`, so you can find\nwebsites left open and close them one by one. Setting the mode a website already has\nsucceeds. Confirm with the user before turning access off, because their own SSH and SFTP\nconnections stop working too. The SSH password setting is kept, so turning remote access\nback on restores it.\n\nReturns 403 when the website is suspended or locked.",
+        "operationId": "agency-hosting_setWebsiteRemoteAccessModeV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/website_uid"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgencyHosting.V1.Websites.RemoteAccess.SetRemoteAccessModeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
           },
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -10964,7 +11227,7 @@
           "Hosting: Databases"
         ],
         "summary": "Change database password",
-        "description": "Changes the password for the specified database user.\n\nThe database name must be the full name returned by the list databases endpoint.\nThe password must also be updated in any website configuration that uses this database.",
+        "description": "Changes the password for the specified database user.\n\nThe database name must be the full name returned by the list databases endpoint.\nWordPress installations that use this database get the new password written to their wp-config.php\nin the background, shortly after this call returns.\nThis update is best effort and the response does not report its result,\nso check that each WordPress site still connects to the database.\nAny other website configuration that uses this database must be updated separately.",
         "operationId": "hosting_changeDatabasePasswordV1",
         "parameters": [
           {
@@ -12713,7 +12976,7 @@
           "Hosting: NodeJS"
         ],
         "summary": "Get Node.js build settings",
-        "description": "Returns the build settings stored for the website: framework (`app_type`), Node.js version,\nroot and output directory, build script, entry file and package manager. Stored settings\ndrive Git auto-deployment builds. A build started through the API uses the values sent in\nthat request and saves them here only when no settings exist yet.\n\nReturns 404 until the first build or the first settings update stores them. Use this after\na failed build to check whether the framework or the entry file were detected wrong, then\nfix them with the `Update Node.js build settings` endpoint.",
+        "description": "Returns the build settings stored for the website: framework (`app_type`), Node.js version,\nroot and output directory, build script, entry file and package manager. Stored settings\ndrive Git auto-deployment builds. A build started through the API uses the values sent in\nthat request and saves them here only when no settings exist yet.\n\nReturns 404 until the first build or the first settings update stores them; the error message\nsays how to create them. Use this after a failed build to check whether the framework or the\nentry file were detected wrong, then fix them with the `Update Node.js build settings` endpoint.",
         "operationId": "hosting_getNode.jsBuildSettingsV1",
         "parameters": [
           {
@@ -21138,7 +21401,7 @@
           "Reach: Profiles"
         ],
         "summary": "List Profiles",
-        "description": "This endpoint returns all profiles available to the client, including their basic information.\n\nProfiles are grouped by plan. To add a profile to a plan, use the create profile endpoint with\nthe plan's `resource_id`; to rename one, use the rename profile endpoint.",
+        "description": "This endpoint returns the client's Reach plans (subscriptions), not profiles. Each plan lists its\nprofiles, from zero up to `limits.profiles_limit`, in its `profiles` array. The plan's `status`\n(`active`, `suspended` or `deleted`) applies to every profile in that plan; profiles have no status\nof their own. To count profiles, add up the lengths of the `profiles` arrays across all plans.\n\nTo add a profile to a plan, use the create profile endpoint with the plan's `resource_id`; to\nrename one, use the rename profile endpoint.",
         "operationId": "reach_listProfilesV1",
         "responses": {
           "200": {
@@ -27794,6 +28057,61 @@
             "minLength": 1,
             "example": "localhost",
             "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "AgencyHosting.V1.Websites.RemoteAccess.AddSshKeyRequest": {
+        "required": [
+          "name",
+          "public_key"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name for the key, unique within the website.",
+            "type": "string",
+            "maxLength": 255,
+            "example": "laptop"
+          },
+          "public_key": {
+            "description": "SSH public key in OpenSSH format on one line, as in a `.pub` file: ssh-ed25519, ecdsa-sha2-nistp256 or ssh-rsa of at least 3072 bits. Never send a private key.",
+            "type": "string",
+            "maxLength": 16384,
+            "example": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKMcVjq/WUmoq/4O1Y40FqVueFOw9pgVT4Bdv86/bO9G user@laptop"
+          }
+        },
+        "type": "object"
+      },
+      "AgencyHosting.V1.Websites.RemoteAccess.EnableSshPasswordRequest": {
+        "required": [
+          "password"
+        ],
+        "properties": {
+          "password": {
+            "description": "Password for the website's SSH and SFTP user.",
+            "type": "string",
+            "format": "password",
+            "maxLength": 50,
+            "minLength": 8,
+            "example": "Str0ngP@ssword!"
+          }
+        },
+        "type": "object"
+      },
+      "AgencyHosting.V1.Websites.RemoteAccess.SetRemoteAccessModeRequest": {
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "description": "`off` closes SSH and SFTP, `sftp_only` allows file transfer only, `ssh_and_sftp` allows shell and file transfer.",
+            "type": "string",
+            "enum": [
+              "off",
+              "sftp_only",
+              "ssh_and_sftp"
+            ],
+            "example": "off"
           }
         },
         "type": "object"
@@ -35347,6 +35665,45 @@
           "has_cdn": {
             "type": "boolean",
             "example": true
+          }
+        },
+        "type": "object"
+      },
+      "AgencyHosting.V1.Websites.RemoteAccess.SshKeyCollection": {
+        "description": "Array of [`AgencyHosting.V1.Websites.RemoteAccess.SshKeyResource`](#model/agencyhostingv1websitesremoteaccesssshkeyresource)",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AgencyHosting.V1.Websites.RemoteAccess.SshKeyResource"
+        }
+      },
+      "AgencyHosting.V1.Websites.RemoteAccess.SshKeyResource": {
+        "required": [
+          "uuid",
+          "name",
+          "fingerprint",
+          "created_at"
+        ],
+        "properties": {
+          "uuid": {
+            "description": "Unique identifier of the key. Pass it to `Delete website SSH key`.",
+            "type": "string",
+            "example": "01931d6f-68f5-7b72-8d9e-09c6e1e6aa0e"
+          },
+          "name": {
+            "description": "Name of the key, unique within the website",
+            "type": "string",
+            "example": "laptop"
+          },
+          "fingerprint": {
+            "description": "SHA256 fingerprint of the public key",
+            "type": "string",
+            "example": "SHA256:3J7LvuZKFH1WS9f52kALUzG6w/6mi9mRnmH2mvSMNxQ"
+          },
+          "created_at": {
+            "description": "When the key was added",
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-16T10:11:50+00:00"
           }
         },
         "type": "object"
@@ -49460,6 +49817,7 @@
         }
       },
       "Reach.V1.Profiles.ProfileResource": {
+        "description": "A Reach plan (subscription) and the profiles it holds. Despite the schema name, each item is a plan.",
         "properties": {
           "limits": {
             "properties": {
@@ -49501,10 +49859,12 @@
             "example": 44340307
           },
           "status": {
+            "description": "Plan status: `active`, `suspended` or `deleted`. Applies to every profile in `profiles`;\nprofiles have no status of their own.",
             "type": "string",
             "example": "active"
           },
           "profiles": {
+            "description": "Profiles on this plan, from zero up to `limits.profiles_limit`.",
             "type": "array",
             "items": {
               "properties": {
@@ -54337,6 +54697,12 @@
       "x-parent": "Agency Hosting"
     },
     {
+      "name": "Agency Hosting: SSH",
+      "description": "Manage remote access to Agency Plan websites. This category includes\nendpoints for setting the SSH and SFTP access mode, turning SSH password\nlogin on and off, and managing the SSH public keys that can connect.",
+      "x-displayName": "SSH",
+      "x-parent": "Agency Hosting"
+    },
+    {
       "name": "Agency Hosting: SSL",
       "description": "Agency Hosting: SSL",
       "x-displayName": "SSL",
@@ -54831,6 +55197,7 @@
         "Agency Hosting: Orders",
         "Agency Hosting: PHP",
         "Agency Hosting: Website Setups",
+        "Agency Hosting: SSH",
         "Agency Hosting: SSL",
         "Agency Hosting: Websites",
         "Agency Hosting: WordPress"
