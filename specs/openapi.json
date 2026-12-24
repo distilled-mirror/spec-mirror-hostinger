@@ -8,7 +8,7 @@
       "url": "https://developers.hostinger.com",
       "email": "devs@hostinger.com"
     },
-    "version": "10.3.1",
+    "version": "11.1.1",
     "x-scalar-sdk-installation": [
       {
         "lang": "Shell",
@@ -2410,7 +2410,7 @@
           "Billing: Catalog"
         ],
         "summary": "Get catalog item list",
-        "description": "Retrieve catalog items available for order.\n\nPrices in catalog items is displayed as cents (without floating point),\ne.g: float `17.99` is displayed as integer `1799`.\n\nUse this endpoint to view available services and pricing before placing orders.",
+        "description": "Retrieve catalog items available for order.\n\nPrices in catalog items is displayed as cents (without floating point),\ne.g: float `17.99` is displayed as integer `1799`. Prices exclude VAT: an order's `total` adds it.\n`first_period_price` is the price of the first billing period, often discounted, and `price` is\nwhat each renewal costs.\n\nUse this endpoint to view available services and pricing before placing orders. Once the user has\nchosen a plan and period, order it with that price's `id` as `item_id` in the\n[orders endpoints](#tag/billing-orders).",
         "operationId": "billing_getCatalogItemListV1",
         "parameters": [
           {
@@ -2803,7 +2803,7 @@
           "Billing: Subscriptions"
         ],
         "summary": "Estimate subscription upgrade",
-        "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what the\n[upgrade endpoint](#tag/billing-subscriptions) charges for the same request.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
+        "description": "Estimate the price of upgrading a subscription to another plan.\n\nUse an `item_price_id` from the subscription's `upgrade_prices` in the\n[subscription list endpoint](#tag/billing-subscriptions). The estimate\nincludes discounts, the coupon and tax. The credit for the unused time of\nthe current plan is in `credits_applied` for most plans and in `discount`\nfor others; `amount_due` already accounts for it and is what an upgrade\nwith the same request costs.\n\nThe estimate uses the plan's standard upgrade price. Personal offers shown\nin hPanel do not apply to upgrades made through the API.\n\nA target plan outside `upgrade_prices`, a cancelled subscription, one with\nunpaid invoices, or an invalid coupon is rejected with `422`.\n\nUse this endpoint to show the customer the price before upgrading.",
         "operationId": "billing_estimateSubscriptionUpgradeV1",
         "parameters": [
           {
@@ -15178,7 +15178,7 @@
           "Hosting: Websites"
         ],
         "summary": "Deploy static site archive",
-        "description": "Deprecated: use `POST /api/hosting/v2/accounts/{username}/websites/{domain}/deploy` instead.\n\nDeploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.",
+        "description": "Deprecated: use `POST /api/hosting/v2/accounts/{username}/websites/{domain}/deploy` instead.\n\nDeploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, upload the archive with `Generate upload URL` and then call\n`Start Node.js build`. For WordPress sites, use `Import WordPress website`.",
         "operationId": "hosting_deployStaticSiteArchiveV1",
         "parameters": [
           {
@@ -15404,7 +15404,7 @@
           "Hosting: Websites"
         ],
         "summary": "Deploy static site archive",
-        "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, use `Create NodeJS build from archive` instead, or\n`Start Node.js build` if the archive is already uploaded. For WordPress sites,\nuse `Import WordPress website`.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deploy to the same website is already queued\nor running. Poll that job until it finishes, then retry the request.",
+        "description": "Deploy a static application from an archive file.\n\nWARNING: this overwrites the website's existing contents and cannot be undone —\nverify this is intended before calling this endpoint.\n\nThis endpoint allows you to deploy a static application from an archive\nfile that has been uploaded to the website's directory.\n\nThis only works for static sites (pre-built HTML/CSS/JS with no build step). For\nNode.js applications, upload the archive with `Generate upload URL` and then call\n`Start Node.js build`. For WordPress sites, use `Import WordPress website`.\n\nThis operation is asynchronous: the 202 response means the deploy is queued, not\nfinished, and returns a `job_id`. Poll `Get job status` with it every few seconds\nuntil `status` is `succeeded`, or `failed` with the reason in `error.message`.\n\nReturns 409 with a `job_id` while a deploy to the same website is already queued\nor running. Poll that job until it finishes, then retry the request.",
         "operationId": "hosting_deployStaticSiteArchiveV2",
         "parameters": [
           {
@@ -19372,7 +19372,7 @@
           "Reach: Automations"
         ],
         "summary": "Get automation details",
-        "description": "Get a single automation with the counts of contacts that entered it, are moving through it,\nfinished it or failed on the way.\n\nThis describes the automation itself. To see the workflow it runs, use the steps endpoint.",
+        "description": "Get a single automation with the counts of contacts that entered it, are moving through it,\nfinished it or failed on the way.\n\nThis describes the automation itself. To see the workflow it runs, use the steps endpoint. To turn\nit on or pause it, use the change automation status operation.",
         "operationId": "reach_getAutomationDetailsV1",
         "parameters": [
           {
@@ -19453,6 +19453,157 @@
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Reach: Automations"
+        ],
+        "summary": "Create automation",
+        "description": "Create an automation in a profile. It is saved as a `draft`, so it sends nothing.\n\nEvery `type` other than `custom` comes with its whole workflow built from a template (for example\n`welcome` is a new-contact trigger followed by one email): list its steps, set each email step's\nsender, template and subject with the update automation step operation, then turn it on with the\nchange automation status operation. A `custom` automation starts with no steps: add them with the add\nautomation step operation, the trigger first. `ecommerce_*` types return 404 when the profile has no\nconnected store.",
+        "operationId": "reach_createAutomationV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileUuid"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reach.V1.Automations.StoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reach.V1.Automations.AutomationResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}/steps/{stepUuid}": {
+      "delete": {
+        "tags": [
+          "Reach: Automations"
+        ],
+        "summary": "Delete automation step",
+        "description": "Permanently delete one step from the workflow of an automation. This cannot be undone, so confirm with\nthe user first.\n\nDeleting a `decision` step also deletes every step in both of its branches, and the step that followed\nthe deleted one is attached to its parent. Steps can only be deleted while the automation is not\n`active`, otherwise the request is refused with 409: pause it first with the change automation status\noperation, make the changes, then set it back to `active`. The trigger step cannot be deleted (422):\nchange it with the update automation step operation instead.",
+        "operationId": "reach_deleteAutomationStepV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileUuid"
+          },
+          {
+            "$ref": "#/components/parameters/automationUuid"
+          },
+          {
+            "$ref": "#/components/parameters/stepUuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Reach: Automations"
+        ],
+        "summary": "Update automation step",
+        "description": "Change the value or configuration of one step and get the updated step back.\n\n`step_config` is merged into the current configuration, so send only the keys to change. A `decision`\nstep keeps `yes_uuid` and `no_uuid` unless sent; a new `condition_type`, or a `preset`, replaces its\nconditions, `campaign_uuid` and `step_uuid` replace each other, and `email_engagement` resets `logic`\nto `and` unless sent. Changing `value` must keep\nthe step type (a trigger stays a trigger, otherwise 422) and replaces the whole configuration; a step\ncannot become a `send_email` step this way (422), so delete it and add a new one. For a `send_email`\nstep you usually set `step_config.params.sender_email`, `template_uuid`, `subject` and `sender_name`;\nthe step always edits its own email, so a `campaign_uuid` is ignored. Steps can only be edited while\nthe automation is not `active`, otherwise the request is refused with 409: pause it first with the\nchange automation status operation, make the changes, then set it back to `active`. The step stays\nwhere it is in the workflow: to move it, delete it and add it again.",
+        "operationId": "reach_updateAutomationStepV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileUuid"
+          },
+          {
+            "$ref": "#/components/parameters/automationUuid"
+          },
+          {
+            "$ref": "#/components/parameters/stepUuid"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reach.V1.Automations.Steps.UpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reach.V1.Automations.Steps.AutomationStepResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
       }
     },
     "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}/steps": {
@@ -19461,7 +19612,7 @@
           "Reach: Automations"
         ],
         "summary": "List automation steps",
-        "description": "Get the workflow of an automation as a flat list of steps.\n\nThe steps form a tree rather than a straight line: follow `parent_uuid` to reconstruct the\nbranches, and use `step_order` to order the steps that share a parent. An automation with no\nsteps yet returns an empty list.",
+        "description": "Get the workflow of an automation as a flat list of steps.\n\nThe steps form a tree rather than a straight line: follow `parent_uuid` to reconstruct the\nbranches, and use `step_order` to order the steps that share a parent. An automation with no\nsteps yet returns an empty list. Change the workflow with the add, update and delete automation\nstep operations.",
         "operationId": "reach_listAutomationStepsV1",
         "parameters": [
           {
@@ -19484,6 +19635,114 @@
           },
           "401": {
             "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Reach: Automations"
+        ],
+        "summary": "Add automation step",
+        "description": "Add a step to the workflow of an automation and get the new step back.\n\nStart an empty workflow with its `trigger` step, sent without `parent_uuid`; an automation has one\ntrigger, so a second one is refused with 422 (change it with the update automation step operation).\nAttach each following step to the step it follows with `parent_uuid`, the `uuid` returned for that\nstep; after a `decision` step also send `branch`, otherwise 422. Steps can only be added while the\nautomation is not `active`, otherwise the request is refused with 409: pause it first with the change\nautomation status operation, make the changes, then set it back to `active`. A `type` and\n`value` that do not belong together are refused with 422.",
+        "operationId": "reach_addAutomationStepV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileUuid"
+          },
+          {
+            "$ref": "#/components/parameters/automationUuid"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reach.V1.Automations.Steps.StoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reach.V1.Automations.Steps.AutomationStepResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/Common.Response.ConflictResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
+          },
+          "500": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          }
+        }
+      }
+    },
+    "/api/reach/v1/profiles/{profileUuid}/automations/{automationUuid}/status": {
+      "patch": {
+        "tags": [
+          "Reach: Automations"
+        ],
+        "summary": "Change automation status",
+        "description": "Turn an automation on, pause it, or move it back to draft.\n\nSetting `active` starts sending real email to every contact who hits the trigger from then on, counted\nagainst the plan's email limits, and email already sent cannot be taken back. Confirm with the user\nbefore turning an automation on. Contacts who matched before activation are not added. Activation needs\na connected sending domain, a trigger step and a sender email and template on every `send_email` step,\notherwise it is refused with 422 naming what is missing. Pausing is undone by setting `active` again.\nSteps can only be added, edited or deleted while the automation is not `active`: pause it, change the\nsteps, then set `active` again.\nPlans without automation activation get 402 for every status, pausing included. Get the automation\nafterwards to read its new status.",
+        "operationId": "reach_changeAutomationStatusV1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/profileUuid"
+          },
+          {
+            "$ref": "#/components/parameters/automationUuid"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reach.V1.Automations.UpdateStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success empty response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Common.SuccessEmptyResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Common.Response.UnauthorizedResponse"
+          },
+          "402": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/Common.Response.ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/Common.Response.UnprocessableContentResponse"
           },
           "500": {
             "$ref": "#/components/responses/Common.Response.ErrorResponse"
@@ -20014,7 +20273,7 @@
           "Reach: Contacts"
         ],
         "summary": "Update a contact",
-        "description": "Update a contact's attributes and custom field values.\n\nOnly the properties present in the request body are changed, so a partial body is enough\nto change a single attribute. Sending a property as `null` clears it.\n\nThe response carries the contact's core attributes. Read back its tags, custom field\nvalues, source and note with `GET /api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}`.",
+        "description": "Update a contact's attributes and custom field values.\n\nOnly the properties present in the request body are changed, so a partial body is enough\nto change a single attribute. Sending a property as `null` clears it, except `email`, which\ncannot be removed.\n\nThe response carries the contact's core attributes. Read back its tags, custom field\nvalues, source and note with `GET /api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}`.",
         "operationId": "reach_updateAContactV1",
         "parameters": [
           {
@@ -20063,7 +20322,7 @@
           "Reach: Contacts"
         ],
         "summary": "Create contacts in bulk",
-        "description": "Create many contacts in a profile in a single call.\n\nThe contacts are imported in the background, so a success response means the import was\naccepted rather than finished. Contacts whose email already exists in the profile keep\ntheir current values; only the ones that are still empty, custom fields included, are\nfilled in. If double opt-in is enabled, new contacts start off pending and are sent a\nconfirmation email.",
+        "description": "Create many contacts in a profile in a single call.\n\nThe contacts are imported in the background, so a success response means the import was\naccepted rather than finished. Each contact needs an email, a phone or both. Contacts whose\nemail already exists in the profile keep their current values; only the ones that are still\nempty, custom fields included, are filled in. A contact without an email is skipped when its\nphone already belongs to a contact. If double opt-in is enabled, new contacts with an email\nstart off pending and are sent a confirmation email.",
         "operationId": "reach_createContactsInBulkV1",
         "parameters": [
           {
@@ -20163,7 +20422,7 @@
           "Reach: Contacts"
         ],
         "summary": "Create new contacts",
-        "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled, the contact will be created with a pending status\nand a confirmation email will be sent.",
+        "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\nA contact needs an email, a phone or both.\n\nIf double opt-in is enabled, a contact with an email will be created with a pending status\nand a confirmation email will be sent.",
         "operationId": "reach_createNewContactsV1",
         "parameters": [
           {
@@ -20641,7 +20900,7 @@
           "Reach: Contacts"
         ],
         "summary": "Create a new contact",
-        "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\n\nIf double opt-in is enabled,\nthe contact will be created with a pending status and a confirmation email will be sent.",
+        "description": "Create a new contact in the email marketing system.\n\nThis endpoint allows you to create a new contact with basic information like name, email, and surname.\nA contact needs an email, a phone or both.\n\nIf double opt-in is enabled,\na contact with an email will be created with a pending status and a confirmation email will be sent.",
         "operationId": "reach_createANewContactV1",
         "requestBody": {
           "required": true,
@@ -32437,6 +32696,160 @@
         },
         "type": "object"
       },
+      "Reach.V1.Automations.Steps.StoreRequest": {
+        "description": "Add a step to an automation workflow",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "description": "Role of the step. A workflow has one `trigger` as its entry point, followed by `action` steps\nthat send email or wait and `conditional` steps that branch. `type` and `value` must belong\ntogether: `trigger` takes `new_contact`, `new_segment_contact`, `contact_entered_segment`,\n`form_submitted`, `webhook` or `send_campaign`, `action` takes `send_welcome_email`,\n`send_email` or `delay`, and `conditional` takes `decision`.",
+            "type": "string",
+            "enum": [
+              "trigger",
+              "action",
+              "conditional"
+            ],
+            "example": "action"
+          },
+          "value": {
+            "description": "The concrete trigger, action, decision or delay this step performs.",
+            "type": "string",
+            "enum": [
+              "new_contact",
+              "new_segment_contact",
+              "contact_entered_segment",
+              "form_submitted",
+              "webhook",
+              "send_welcome_email",
+              "send_email",
+              "send_campaign",
+              "decision",
+              "delay"
+            ],
+            "example": "delay"
+          },
+          "parent_uuid": {
+            "description": "The step this one follows. Required for every step except the trigger; a trigger is the first step and\ntakes no parent. For a step after a `decision` step, send the decision step's UUID together with\n`branch`.",
+            "type": "string",
+            "example": "2080cc86-e026-4f7b-9598-d4132f8c7c2f"
+          },
+          "branch": {
+            "description": "Required when `parent_uuid` is a `decision` step: `yes` for contacts that meet its conditions, `no` for\nthe rest.",
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "step_config": {
+            "description": "Step configuration, returned as `config` when you list the steps; the shape depends on `value`:\n- `send_email`: `params` with `sender_email`, `sender_name`, `subject`, `template_uuid` and\n  optionally `preheader`. The step's own email is created for you, so never send `campaign_uuid`.\n- `delay`: `{\"unit\": \"days\", \"value\": 2}`; `unit` is `minutes`, `hours`, `days`, `weeks` or\n  `timestamp`, which takes an ISO date as `value`.\n- `decision`: `condition_type` (`email_engagement` or `segment_membership`), `logic` (`and`: all\n  conditions must hold, `or`: at least one) and `conditions`, each with the same `type` as\n  `condition_type`; a `segment_membership` condition is `{\"type\": \"segment_membership\", \"match\":\n  \"equals\", \"segment_uuid\": \"...\"}`, up to 10 distinct segments.\n- `new_segment_contact` and `contact_entered_segment`: `{\"segment_uuids\": [\"...\"]}`.\n- `form_submitted`: `form_uuid` and optionally `new_contacts_only`.\n- `webhook`: `{\"webhooks\": [\"cart.abandoned\"]}`.\n- `new_contact` needs none.\nList the steps of an existing automation to see complete configurations.",
+            "type": "object",
+            "example": {
+              "unit": "days",
+              "value": 2
+            }
+          }
+        },
+        "type": "object"
+      },
+      "Reach.V1.Automations.Steps.UpdateRequest": {
+        "description": "Change the value or configuration of an automation step. Send at least one field.",
+        "properties": {
+          "value": {
+            "description": "The concrete trigger, action, decision or delay this step performs. It must keep the step type: a\ntrigger stays a trigger.",
+            "type": "string",
+            "enum": [
+              "new_contact",
+              "new_segment_contact",
+              "contact_entered_segment",
+              "form_submitted",
+              "webhook",
+              "send_welcome_email",
+              "send_email",
+              "send_campaign",
+              "decision",
+              "delay"
+            ],
+            "example": "delay"
+          },
+          "step_config": {
+            "description": "Configuration keys to change, returned as `config` when you list the steps. It is merged into the\ncurrent configuration (see the operation for the `decision` keys that replace each other), unless\n`value` changes too, which replaces the whole configuration. The shape\ndepends on the step value: see the add automation step operation for examples, and list the automation\nsteps to see the current configuration.",
+            "type": "object",
+            "example": {
+              "unit": "hours",
+              "value": 12
+            }
+          }
+        },
+        "type": "object"
+      },
+      "Reach.V1.Automations.StoreRequest": {
+        "description": "Create a draft automation",
+        "required": [
+          "name",
+          "type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Welcome new subscribers"
+          },
+          "type": {
+            "description": "What kind of workflow this is. Use `custom` to build one from scratch.",
+            "type": "string",
+            "enum": [
+              "welcome",
+              "welcome_series",
+              "promotional_series",
+              "trust_building_series",
+              "ecommerce_abandoned_cart",
+              "ecommerce_recommend_after_purchase",
+              "ecommerce_post_purchase",
+              "ecommerce_discount_after_purchase",
+              "ecommerce_second_purchase_nudge",
+              "ecommerce_vip_reward",
+              "ecommerce_win_back_lapsed",
+              "re_engagement_non_openers",
+              "re_engagement_non_clickers",
+              "inactivity_win_back",
+              "anniversary_reward",
+              "feedback_request",
+              "form_submitted",
+              "custom"
+            ],
+            "example": "welcome"
+          },
+          "segment_uuid": {
+            "description": "Purchase segment the automation starts from. Only accepted for `ecommerce_second_purchase_nudge`,\n`ecommerce_vip_reward` and `ecommerce_win_back_lapsed`.",
+            "type": "string",
+            "example": "3f2b8c1e-5d4a-4e7b-9c6f-1a2b3c4d5e6f"
+          }
+        },
+        "type": "object"
+      },
+      "Reach.V1.Automations.UpdateStatusRequest": {
+        "description": "Turn an automation on, pause it or move it back to draft",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "description": "`active` starts sending email to contacts who meet the trigger. `paused` stops it; contacts already\nin the workflow wait until it is resumed. `draft` takes it back to editing.",
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "draft"
+            ],
+            "example": "active"
+          }
+        },
+        "type": "object"
+      },
       "Reach.V1.Campaigns.StoreRequest": {
         "description": "Create a campaign in draft status",
         "required": [
@@ -32579,13 +32992,12 @@
           "contacts": {
             "type": "array",
             "items": {
-              "required": [
-                "email"
-              ],
               "properties": {
                 "email": {
+                  "description": "Required when phone is not set. A new contact with an email is subscribed to emails, or is\nsent a confirmation email when double opt-in is enabled.",
                   "type": "string",
-                  "example": "john.doe@example.com"
+                  "example": "john.doe@example.com",
+                  "nullable": true
                 },
                 "name": {
                   "type": "string",
@@ -32598,7 +33010,7 @@
                   "nullable": true
                 },
                 "phone": {
-                  "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+                  "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Required when email is not set.\nA new contact without an email is subscribed to WhatsApp, and is skipped when its phone\nalready belongs to a contact.",
                   "type": "string",
                   "maxLength": 20,
                   "example": "+14155552671",
@@ -33005,13 +33417,12 @@
         "type": "object"
       },
       "Reach.V1.Contacts.StoreRequest": {
-        "required": [
-          "email"
-        ],
         "properties": {
           "email": {
+            "description": "Required when phone is not set. A new contact with an email is subscribed to emails, or is\nsent a confirmation email when double opt-in is enabled.",
             "type": "string",
-            "example": "john.doe@example.com"
+            "example": "john.doe@example.com",
+            "nullable": true
           },
           "name": {
             "type": "string",
@@ -33024,7 +33435,7 @@
             "nullable": true
           },
           "phone": {
-            "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+            "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Required when email is not set.\nA new contact without an email is subscribed to WhatsApp, and is skipped when its phone\nalready belongs to a contact.",
             "type": "string",
             "maxLength": 20,
             "example": "+14155552671",
@@ -33133,6 +33544,7 @@
         "description": "Fields to change on a contact. Omitted properties are left untouched.",
         "properties": {
           "email": {
+            "description": "An email cannot be removed: `null` keeps the current email.",
             "type": "string",
             "example": "john.doe@example.com",
             "nullable": true
@@ -33148,7 +33560,7 @@
             "nullable": true
           },
           "phone": {
-            "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits)",
+            "description": "Phone number in E.164 format (leading \"+\" then 7-15 digits). Send `null` to remove it.\nA contact without an email must keep its phone.",
             "type": "string",
             "maxLength": 20,
             "example": "+14155552671",
@@ -36829,12 +37241,12 @@
             "example": "USD"
           },
           "price": {
-            "description": "Price in cents",
+            "description": "Renewal price of each later period in cents, excluding VAT",
             "type": "integer",
             "example": 1799
           },
           "first_period_price": {
-            "description": "First period price in cents",
+            "description": "Price of the first period in cents, excluding VAT: what a new order costs before VAT",
             "type": "integer",
             "example": 899
           },
@@ -37375,7 +37787,7 @@
             "example": 2868
           },
           "amount_due": {
-            "description": "`total` minus `credits_applied`: the amount charged to the payment method when the upgrade is ordered, in cents",
+            "description": "`total` minus `credits_applied`: the amount to pay for the upgrade, in cents",
             "type": "integer",
             "example": 5829
           }
@@ -48309,10 +48721,17 @@
               "ecommerce_recommend_after_purchase",
               "ecommerce_post_purchase",
               "ecommerce_discount_after_purchase",
+              "ecommerce_second_purchase_nudge",
+              "ecommerce_vip_reward",
+              "ecommerce_win_back_lapsed",
               "re_engagement_non_openers",
               "re_engagement_non_clickers",
+              "inactivity_win_back",
+              "anniversary_reward",
+              "feedback_request",
               "form_submitted",
-              "custom"
+              "custom",
+              "popup_prize"
             ],
             "example": "welcome_series"
           },
@@ -48379,6 +48798,7 @@
             "enum": [
               "new_contact",
               "new_segment_contact",
+              "contact_entered_segment",
               "form_submitted",
               "webhook",
               "send_welcome_email",
@@ -48801,6 +49221,7 @@
             "example": "550e8400-e29b-41d4-a716-446655440000"
           },
           "email": {
+            "description": "Empty string when the contact has no email",
             "type": "string",
             "example": "john.doe@example.com"
           },
@@ -49026,6 +49447,7 @@
             "nullable": true
           },
           "email": {
+            "description": "Empty string when the contact has no email",
             "type": "string",
             "example": "john.doe@example.com"
           },
@@ -49096,6 +49518,7 @@
             "nullable": true
           },
           "email": {
+            "description": "Empty string when the contact has no email",
             "type": "string",
             "example": "john.doe@example.com"
           },
@@ -49366,6 +49789,7 @@
             "nullable": true
           },
           "email": {
+            "description": "Empty string when the contact has no email",
             "type": "string",
             "example": "john.doe@example.com"
           },
@@ -54231,6 +54655,16 @@
             "draft"
           ],
           "example": "active"
+        }
+      },
+      "stepUuid": {
+        "name": "stepUuid",
+        "in": "path",
+        "description": "Automation step uuid parameter. List the automation steps to find it.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "example": "2080cc86-e026-4f7b-9598-d4132f8c7c2f"
         }
       },
       "automationUuid": {
